@@ -4,7 +4,6 @@
 [![.NET 10](https://img.shields.io/badge/.NET-10-512BD4?logo=dotnet&logoColor=white)](./global.json)
 ![WPF](https://img.shields.io/badge/UI-WPF-5C2D91)
 [![Version](https://img.shields.io/badge/Version-v0.1.8-00875A)](./Directory.Build.props)
-[![Status](https://img.shields.io/badge/Status-Development-orange)](./docs/Report.md)
 
 A local music and video player for **Windows 11** with a Winamp-inspired layout and a custom **Emerald** skin.
 
