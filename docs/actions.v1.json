@@ -1,0 +1,2755 @@
+{
+  "version": 1,
+  "requestId": "bc4d8ce7c42f4fd8a7b0a31bee8c8576",
+  "status": "completed",
+  "error": null,
+  "result": [
+    {
+      "id": "actions.list",
+      "tool": "actions_list",
+      "scope": "public",
+      "description": "Discover operations by name or domain.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "mutates": false,
+      "precondition": "",
+      "errors": [
+        "permission_denied",
+        "invalid_arguments",
+        "revision_conflict",
+        "not_found",
+        "needs_decision"
+      ]
+    },
+    {
+      "id": "actions.describe",
+      "tool": "actions_describe",
+      "scope": "public",
+      "description": "Get one operation and its input schema.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      },
+      "mutates": false,
+      "precondition": "",
+      "errors": [
+        "permission_denied",
+        "invalid_arguments",
+        "revision_conflict",
+        "not_found",
+        "needs_decision"
+      ]
+    },
+    {
+      "id": "access.status",
+      "tool": "access_status",
+      "scope": "public",
+      "description": "Read the current desktop grant.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "mutates": false,
+      "precondition": "",
+      "errors": [
+        "permission_denied",
+        "invalid_arguments",
+        "revision_conflict",
+        "not_found",
+        "needs_decision"
+      ]
+    },
+    {
+      "id": "access.request",
+      "tool": "access_request",
+      "scope": "public",
+      "description": "Signal the owner to open Automation access. Cannot grant permission.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "mutates": false,
+      "precondition": "",
+      "errors": [
+        "permission_denied",
+        "invalid_arguments",
+        "revision_conflict",
+        "not_found",
+        "needs_decision"
+      ]
+    },
+    {
+      "id": "state.get",
+      "tool": "state_get",
+      "scope": "observe",
+      "description": "Get transport, playlist and queue state. Pages start at offset zero.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "offset": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "mutates": false,
+      "precondition": "",
+      "errors": [
+        "permission_denied",
+        "invalid_arguments",
+        "revision_conflict",
+        "not_found",
+        "needs_decision"
+      ]
+    },
+    {
+      "id": "state.wait",
+      "tool": "state_wait",
+      "scope": "observe",
+      "description": "Wait for playback state, up to 10 seconds.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "state": {
+            "type": "string"
+          },
+          "timeoutMs": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "state"
+        ],
+        "additionalProperties": false
+      },
+      "mutates": false,
+      "precondition": "",
+      "errors": [
+        "permission_denied",
+        "invalid_arguments",
+        "revision_conflict",
+        "not_found",
+        "needs_decision"
+      ]
+    },
+    {
+      "id": "events.read",
+      "tool": "events_read",
+      "scope": "observe",
+      "description": "Read recent actions after a numeric cursor.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "cursor": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "mutates": false,
+      "precondition": "",
+      "errors": [
+        "permission_denied",
+        "invalid_arguments",
+        "revision_conflict",
+        "not_found",
+        "needs_decision"
+      ]
+    },
+    {
+      "id": "ui.tree",
+      "tool": "ui_tree",
+      "scope": "observe",
+      "description": "Inspect panels, buttons and selection.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "mutates": false,
+      "precondition": "",
+      "errors": [
+        "permission_denied",
+        "invalid_arguments",
+        "revision_conflict",
+        "not_found",
+        "needs_decision"
+      ]
+    },
+    {
+      "id": "ui.describe",
+      "tool": "ui_describe",
+      "scope": "observe",
+      "description": "Inspect a named control.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      },
+      "mutates": false,
+      "precondition": "",
+      "errors": [
+        "permission_denied",
+        "invalid_arguments",
+        "revision_conflict",
+        "not_found",
+        "needs_decision"
+      ]
+    },
+    {
+      "id": "jobs.get",
+      "tool": "jobs_get",
+      "scope": "observe",
+      "description": "Read import activity.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "mutates": false,
+      "precondition": "",
+      "errors": [
+        "permission_denied",
+        "invalid_arguments",
+        "revision_conflict",
+        "not_found",
+        "needs_decision"
+      ]
+    },
+    {
+      "id": "jobs.cancel",
+      "tool": "jobs_cancel",
+      "scope": "edit",
+      "description": "Cancel the active import.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "expectedRevision": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "idempotencyKey": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "expectedRevision",
+          "idempotencyKey"
+        ],
+        "additionalProperties": false
+      },
+      "mutates": true,
+      "precondition": "Use state.get revision and a new idempotencyKey.",
+      "errors": [
+        "permission_denied",
+        "invalid_arguments",
+        "revision_conflict",
+        "not_found",
+        "needs_decision"
+      ]
+    },
+    {
+      "id": "media.list",
+      "tool": "media_list",
+      "scope": "observe",
+      "description": "List recordings staged by the owner. Paths are withheld.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "offset": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "mutates": false,
+      "precondition": "",
+      "errors": [
+        "permission_denied",
+        "invalid_arguments",
+        "revision_conflict",
+        "not_found",
+        "needs_decision"
+      ]
+    },
+    {
+      "id": "media.add",
+      "tool": "media_add",
+      "scope": "edit",
+      "description": "Append staged media IDs to queue or editor.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "mediaIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 500
+          },
+          "target": {
+            "type": "string"
+          },
+          "expectedRevision": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "idempotencyKey": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "mediaIds",
+          "expectedRevision",
+          "idempotencyKey"
+        ],
+        "additionalProperties": false
+      },
+      "mutates": true,
+      "precondition": "Use state.get revision and a new idempotencyKey.",
+      "errors": [
+        "permission_denied",
+        "invalid_arguments",
+        "revision_conflict",
+        "not_found",
+        "needs_decision"
+      ]
+    },
+    {
+      "id": "playback.play",
+      "tool": "playback_play",
+      "scope": "playback",
+      "description": "Playback control: play.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "occurrenceId": {
+            "type": "string"
+          },
+          "expectedRevision": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "idempotencyKey": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "expectedRevision",
+          "idempotencyKey"
+        ],
+        "additionalProperties": false
+      },
+      "mutates": true,
+      "precondition": "Use state.get revision and a new idempotencyKey.",
+      "errors": [
+        "permission_denied",
+        "invalid_arguments",
+        "revision_conflict",
+        "not_found",
+        "needs_decision"
+      ]
+    },
+    {
+      "id": "playback.pause",
+      "tool": "playback_pause",
+      "scope": "playback",
+      "description": "Playback control: pause.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "expectedRevision": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "idempotencyKey": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "expectedRevision",
+          "idempotencyKey"
+        ],
+        "additionalProperties": false
+      },
+      "mutates": true,
+      "precondition": "Use state.get revision and a new idempotencyKey.",
+      "errors": [
+        "permission_denied",
+        "invalid_arguments",
+        "revision_conflict",
+        "not_found",
+        "needs_decision"
+      ]
+    },
+    {
+      "id": "playback.stop",
+      "tool": "playback_stop",
+      "scope": "playback",
+      "description": "Playback control: stop.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "expectedRevision": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "idempotencyKey": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "expectedRevision",
+          "idempotencyKey"
+        ],
+        "additionalProperties": false
+      },
+      "mutates": true,
+      "precondition": "Use state.get revision and a new idempotencyKey.",
+      "errors": [
+        "permission_denied",
+        "invalid_arguments",
+        "revision_conflict",
+        "not_found",
+        "needs_decision"
+      ]
+    },
+    {
+      "id": "playback.previous",
+      "tool": "playback_previous",
+      "scope": "playback",
+      "description": "Playback control: previous.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "expectedRevision": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "idempotencyKey": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "expectedRevision",
+          "idempotencyKey"
+        ],
+        "additionalProperties": false
+      },
+      "mutates": true,
+      "precondition": "Use state.get revision and a new idempotencyKey.",
+      "errors": [
+        "permission_denied",
+        "invalid_arguments",
+        "revision_conflict",
+        "not_found",
+        "needs_decision"
+      ]
+    },
+    {
+      "id": "playback.next",
+      "tool": "playback_next",
+      "scope": "playback",
+      "description": "Playback control: next.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "expectedRevision": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "idempotencyKey": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "expectedRevision",
+          "idempotencyKey"
+        ],
+        "additionalProperties": false
+      },
+      "mutates": true,
+      "precondition": "Use state.get revision and a new idempotencyKey.",
+      "errors": [
+        "permission_denied",
+        "invalid_arguments",
+        "revision_conflict",
+        "not_found",
+        "needs_decision"
+      ]
+    },
+    {
+      "id": "playback.seek",
+      "tool": "playback_seek",
+      "scope": "playback",
+      "description": "Playback control: seek.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "positionMs": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "expectedRevision": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "idempotencyKey": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "positionMs",
+          "expectedRevision",
+          "idempotencyKey"
+        ],
+        "additionalProperties": false
+      },
+      "mutates": true,
+      "precondition": "Use state.get revision and a new idempotencyKey.",
+      "errors": [
+        "permission_denied",
+        "invalid_arguments",
+        "revision_conflict",
+        "not_found",
+        "needs_decision"
+      ]
+    },
+    {
+      "id": "playback.mute",
+      "tool": "playback_mute",
+      "scope": "playback",
+      "description": "Playback control: mute.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          },
+          "expectedRevision": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "idempotencyKey": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "enabled",
+          "expectedRevision",
+          "idempotencyKey"
+        ],
+        "additionalProperties": false
+      },
+      "mutates": true,
+      "precondition": "Use state.get revision and a new idempotencyKey.",
+      "errors": [
+        "permission_denied",
+        "invalid_arguments",
+        "revision_conflict",
+        "not_found",
+        "needs_decision"
+      ]
+    },
+    {
+      "id": "playback.shuffle",
+      "tool": "playback_shuffle",
+      "scope": "playback",
+      "description": "Playback control: shuffle.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          },
+          "expectedRevision": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "idempotencyKey": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "enabled",
+          "expectedRevision",
+          "idempotencyKey"
+        ],
+        "additionalProperties": false
+      },
+      "mutates": true,
+      "precondition": "Use state.get revision and a new idempotencyKey.",
+      "errors": [
+        "permission_denied",
+        "invalid_arguments",
+        "revision_conflict",
+        "not_found",
+        "needs_decision"
+      ]
+    },
+    {
+      "id": "playback.repeat",
+      "tool": "playback_repeat",
+      "scope": "playback",
+      "description": "Playback control: repeat.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "mode": {
+            "type": "string",
+            "enum": [
+              "off",
+              "one",
+              "all"
+            ]
+          },
+          "expectedRevision": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "idempotencyKey": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "mode",
+          "expectedRevision",
+          "idempotencyKey"
+        ],
+        "additionalProperties": false
+      },
+      "mutates": true,
+      "precondition": "Use state.get revision and a new idempotencyKey.",
+      "errors": [
+        "permission_denied",
+        "invalid_arguments",
+        "revision_conflict",
+        "not_found",
+        "needs_decision"
+      ]
+    },
+    {
+      "id": "playback.volume",
+      "tool": "playback_volume",
+      "scope": "playback",
+      "description": "Playback control: volume.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "percent": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "expectedRevision": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "idempotencyKey": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "percent",
+          "expectedRevision",
+          "idempotencyKey"
+        ],
+        "additionalProperties": false
+      },
+      "mutates": true,
+      "precondition": "Use state.get revision and a new idempotencyKey.",
+      "errors": [
+        "permission_denied",
+        "invalid_arguments",
+        "revision_conflict",
+        "not_found",
+        "needs_decision"
+      ]
+    },
+    {
+      "id": "playback.speed",
+      "tool": "playback_speed",
+      "scope": "playback",
+      "description": "Playback control: speed.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "rate": {
+            "type": "number",
+            "minimum": 0.5,
+            "maximum": 2
+          },
+          "expectedRevision": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "idempotencyKey": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "rate",
+          "expectedRevision",
+          "idempotencyKey"
+        ],
+        "additionalProperties": false
+      },
+      "mutates": true,
+      "precondition": "Use state.get revision and a new idempotencyKey.",
+      "errors": [
+        "permission_denied",
+        "invalid_arguments",
+        "revision_conflict",
+        "not_found",
+        "needs_decision"
+      ]
+    },
+    {
+      "id": "playback.device",
+      "tool": "playback_device",
+      "scope": "playback",
+      "description": "Playback control: device.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "deviceId": {
+            "type": "string"
+          },
+          "expectedRevision": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "idempotencyKey": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "expectedRevision",
+          "idempotencyKey"
+        ],
+        "additionalProperties": false
+      },
+      "mutates": true,
+      "precondition": "Use state.get revision and a new idempotencyKey.",
+      "errors": [
+        "permission_denied",
+        "invalid_arguments",
+        "revision_conflict",
+        "not_found",
+        "needs_decision"
+      ]
+    },
+    {
+      "id": "video.fullscreen",
+      "tool": "video_fullscreen",
+      "scope": "playback",
+      "description": "Video fullscreen. Track ID, monitor index, size (0 fit or 1 actual) or delay in ms.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "expectedRevision": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "idempotencyKey": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "expectedRevision",
+          "idempotencyKey"
+        ],
+        "additionalProperties": false
+      },
+      "mutates": true,
+      "precondition": "Use state.get revision and a new idempotencyKey.",
+      "errors": [
+        "permission_denied",
+        "invalid_arguments",
+        "revision_conflict",
+        "not_found",
+        "needs_decision"
+      ]
+    },
+    {
+      "id": "video.monitor",
+      "tool": "video_monitor",
+      "scope": "playback",
+      "description": "Video monitor. Track ID, monitor index, size (0 fit or 1 actual) or delay in ms.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "integer"
+          },
+          "expectedRevision": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "idempotencyKey": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "value",
+          "expectedRevision",
+          "idempotencyKey"
+        ],
+        "additionalProperties": false
+      },
+      "mutates": true,
+      "precondition": "Use state.get revision and a new idempotencyKey.",
+      "errors": [
+        "permission_denied",
+        "invalid_arguments",
+        "revision_conflict",
+        "not_found",
+        "needs_decision"
+      ]
+    },
+    {
+      "id": "video.size",
+      "tool": "video_size",
+      "scope": "playback",
+      "description": "Video size. Track ID, monitor index, size (0 fit or 1 actual) or delay in ms.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "integer"
+          },
+          "expectedRevision": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "idempotencyKey": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "value",
+          "expectedRevision",
+          "idempotencyKey"
+        ],
+        "additionalProperties": false
+      },
+      "mutates": true,
+      "precondition": "Use state.get revision and a new idempotencyKey.",
+      "errors": [
+        "permission_denied",
+        "invalid_arguments",
+        "revision_conflict",
+        "not_found",
+        "needs_decision"
+      ]
+    },
+    {
+      "id": "video.subtitle",
+      "tool": "video_subtitle",
+      "scope": "playback",
+      "description": "Video subtitle. Track ID, monitor index, size (0 fit or 1 actual) or delay in ms.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "integer"
+          },
+          "expectedRevision": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "idempotencyKey": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "value",
+          "expectedRevision",
+          "idempotencyKey"
+        ],
+        "additionalProperties": false
+      },
+      "mutates": true,
+      "precondition": "Use state.get revision and a new idempotencyKey.",
+      "errors": [
+        "permission_denied",
+        "invalid_arguments",
+        "revision_conflict",
+        "not_found",
+        "needs_decision"
+      ]
+    },
+    {
+      "id": "video.audio",
+      "tool": "video_audio",
+      "scope": "playback",
+      "description": "Video audio. Track ID, monitor index, size (0 fit or 1 actual) or delay in ms.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "integer"
+          },
+          "expectedRevision": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "idempotencyKey": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "value",
+          "expectedRevision",
+          "idempotencyKey"
+        ],
+        "additionalProperties": false
+      },
+      "mutates": true,
+      "precondition": "Use state.get revision and a new idempotencyKey.",
+      "errors": [
+        "permission_denied",
+        "invalid_arguments",
+        "revision_conflict",
+        "not_found",
+        "needs_decision"
+      ]
+    },
+    {
+      "id": "video.delay",
+      "tool": "video_delay",
+      "scope": "playback",
+      "description": "Video delay. Track ID, monitor index, size (0 fit or 1 actual) or delay in ms.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "integer"
+          },
+          "expectedRevision": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "idempotencyKey": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "value",
+          "expectedRevision",
+          "idempotencyKey"
+        ],
+        "additionalProperties": false
+      },
+      "mutates": true,
+      "precondition": "Use state.get revision and a new idempotencyKey.",
+      "errors": [
+        "permission_denied",
+        "invalid_arguments",
+        "revision_conflict",
+        "not_found",
+        "needs_decision"
+      ]
+    },
+    {
+      "id": "playlist.create",
+      "tool": "playlist_create",
+      "scope": "edit",
+      "description": "Playlist create. Defaults to the open editor when playlistId is omitted.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "expectedRevision": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "idempotencyKey": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "expectedRevision",
+          "idempotencyKey"
+        ],
+        "additionalProperties": false
+      },
+      "mutates": true,
+      "precondition": "Use state.get revision and a new idempotencyKey.",
+      "errors": [
+        "permission_denied",
+        "invalid_arguments",
+        "revision_conflict",
+        "not_found",
+        "needs_decision"
+      ]
+    },
+    {
+      "id": "playlist.select",
+      "tool": "playlist_select",
+      "scope": "edit",
+      "description": "Playlist select. Defaults to the open editor when playlistId is omitted.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "playlistId": {
+            "type": "string"
+          },
+          "expectedRevision": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "idempotencyKey": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "expectedRevision",
+          "idempotencyKey"
+        ],
+        "additionalProperties": false
+      },
+      "mutates": true,
+      "precondition": "Use state.get revision and a new idempotencyKey.",
+      "errors": [
+        "permission_denied",
+        "invalid_arguments",
+        "revision_conflict",
+        "not_found",
+        "needs_decision"
+      ]
+    },
+    {
+      "id": "playlist.rename",
+      "tool": "playlist_rename",
+      "scope": "edit",
+      "description": "Playlist rename. Defaults to the open editor when playlistId is omitted.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "playlistId": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "expectedRevision": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "idempotencyKey": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "expectedRevision",
+          "idempotencyKey"
+        ],
+        "additionalProperties": false
+      },
+      "mutates": true,
+      "precondition": "Use state.get revision and a new idempotencyKey.",
+      "errors": [
+        "permission_denied",
+        "invalid_arguments",
+        "revision_conflict",
+        "not_found",
+        "needs_decision"
+      ]
+    },
+    {
+      "id": "playlist.duplicate",
+      "tool": "playlist_duplicate",
+      "scope": "edit",
+      "description": "Playlist duplicate. Defaults to the open editor when playlistId is omitted.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "playlistId": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "expectedRevision": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "idempotencyKey": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "expectedRevision",
+          "idempotencyKey"
+        ],
+        "additionalProperties": false
+      },
+      "mutates": true,
+      "precondition": "Use state.get revision and a new idempotencyKey.",
+      "errors": [
+        "permission_denied",
+        "invalid_arguments",
+        "revision_conflict",
+        "not_found",
+        "needs_decision"
+      ]
+    },
+    {
+      "id": "playlist.up",
+      "tool": "playlist_up",
+      "scope": "edit",
+      "description": "Playlist up. Defaults to the open editor when playlistId is omitted.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "playlistId": {
+            "type": "string"
+          },
+          "expectedRevision": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "idempotencyKey": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "expectedRevision",
+          "idempotencyKey"
+        ],
+        "additionalProperties": false
+      },
+      "mutates": true,
+      "precondition": "Use state.get revision and a new idempotencyKey.",
+      "errors": [
+        "permission_denied",
+        "invalid_arguments",
+        "revision_conflict",
+        "not_found",
+        "needs_decision"
+      ]
+    },
+    {
+      "id": "playlist.down",
+      "tool": "playlist_down",
+      "scope": "edit",
+      "description": "Playlist down. Defaults to the open editor when playlistId is omitted.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "playlistId": {
+            "type": "string"
+          },
+          "expectedRevision": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "idempotencyKey": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "expectedRevision",
+          "idempotencyKey"
+        ],
+        "additionalProperties": false
+      },
+      "mutates": true,
+      "precondition": "Use state.get revision and a new idempotencyKey.",
+      "errors": [
+        "permission_denied",
+        "invalid_arguments",
+        "revision_conflict",
+        "not_found",
+        "needs_decision"
+      ]
+    },
+    {
+      "id": "playlist.delete",
+      "tool": "playlist_delete",
+      "scope": "edit",
+      "description": "Playlist delete. Defaults to the open editor when playlistId is omitted.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "playlistId": {
+            "type": "string"
+          },
+          "expectedRevision": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "idempotencyKey": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "expectedRevision",
+          "idempotencyKey"
+        ],
+        "additionalProperties": false
+      },
+      "mutates": true,
+      "precondition": "Use state.get revision and a new idempotencyKey.",
+      "errors": [
+        "permission_denied",
+        "invalid_arguments",
+        "revision_conflict",
+        "not_found",
+        "needs_decision"
+      ]
+    },
+    {
+      "id": "playlist.restore",
+      "tool": "playlist_restore",
+      "scope": "edit",
+      "description": "Playlist restore. Defaults to the open editor when playlistId is omitted.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "expectedRevision": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "idempotencyKey": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "expectedRevision",
+          "idempotencyKey"
+        ],
+        "additionalProperties": false
+      },
+      "mutates": true,
+      "precondition": "Use state.get revision and a new idempotencyKey.",
+      "errors": [
+        "permission_denied",
+        "invalid_arguments",
+        "revision_conflict",
+        "not_found",
+        "needs_decision"
+      ]
+    },
+    {
+      "id": "playlist.save",
+      "tool": "playlist_save",
+      "scope": "edit",
+      "description": "Playlist save. Defaults to the open editor when playlistId is omitted.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "playlistId": {
+            "type": "string"
+          },
+          "expectedRevision": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "idempotencyKey": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "expectedRevision",
+          "idempotencyKey"
+        ],
+        "additionalProperties": false
+      },
+      "mutates": true,
+      "precondition": "Use state.get revision and a new idempotencyKey.",
+      "errors": [
+        "permission_denied",
+        "invalid_arguments",
+        "revision_conflict",
+        "not_found",
+        "needs_decision"
+      ]
+    },
+    {
+      "id": "playlist.revert",
+      "tool": "playlist_revert",
+      "scope": "edit",
+      "description": "Playlist revert. Defaults to the open editor when playlistId is omitted.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "playlistId": {
+            "type": "string"
+          },
+          "expectedRevision": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "idempotencyKey": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "expectedRevision",
+          "idempotencyKey"
+        ],
+        "additionalProperties": false
+      },
+      "mutates": true,
+      "precondition": "Use state.get revision and a new idempotencyKey.",
+      "errors": [
+        "permission_denied",
+        "invalid_arguments",
+        "revision_conflict",
+        "not_found",
+        "needs_decision"
+      ]
+    },
+    {
+      "id": "playlist.load",
+      "tool": "playlist_load",
+      "scope": "edit",
+      "description": "Playlist load. Defaults to the open editor when playlistId is omitted.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "playlistId": {
+            "type": "string"
+          },
+          "occurrenceId": {
+            "type": "string"
+          },
+          "saved": {
+            "type": "boolean"
+          },
+          "play": {
+            "type": "boolean"
+          },
+          "decision": {
+            "type": "string",
+            "enum": [
+              "discard"
+            ]
+          },
+          "expectedRevision": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "idempotencyKey": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "expectedRevision",
+          "idempotencyKey"
+        ],
+        "additionalProperties": false
+      },
+      "mutates": true,
+      "precondition": "Use state.get revision and a new idempotencyKey.",
+      "errors": [
+        "permission_denied",
+        "invalid_arguments",
+        "revision_conflict",
+        "not_found",
+        "needs_decision"
+      ]
+    },
+    {
+      "id": "editor.append",
+      "tool": "editor_append",
+      "scope": "edit",
+      "description": "Append occurrences from the other pane to editor.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "occurrenceIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 500
+          },
+          "expectedRevision": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "idempotencyKey": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "occurrenceIds",
+          "expectedRevision",
+          "idempotencyKey"
+        ],
+        "additionalProperties": false
+      },
+      "mutates": true,
+      "precondition": "Use state.get revision and a new idempotencyKey.",
+      "errors": [
+        "permission_denied",
+        "invalid_arguments",
+        "revision_conflict",
+        "not_found",
+        "needs_decision"
+      ]
+    },
+    {
+      "id": "editor.copy",
+      "tool": "editor_copy",
+      "scope": "edit",
+      "description": "editor copy.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "occurrenceIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 500
+          },
+          "beforeOccurrenceId": {
+            "type": "string"
+          },
+          "expectedRevision": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "idempotencyKey": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "occurrenceIds",
+          "expectedRevision",
+          "idempotencyKey"
+        ],
+        "additionalProperties": false
+      },
+      "mutates": true,
+      "precondition": "Use state.get revision and a new idempotencyKey.",
+      "errors": [
+        "permission_denied",
+        "invalid_arguments",
+        "revision_conflict",
+        "not_found",
+        "needs_decision"
+      ]
+    },
+    {
+      "id": "editor.move",
+      "tool": "editor_move",
+      "scope": "edit",
+      "description": "editor move.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "occurrenceIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 500
+          },
+          "beforeOccurrenceId": {
+            "type": "string"
+          },
+          "expectedRevision": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "idempotencyKey": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "occurrenceIds",
+          "expectedRevision",
+          "idempotencyKey"
+        ],
+        "additionalProperties": false
+      },
+      "mutates": true,
+      "precondition": "Use state.get revision and a new idempotencyKey.",
+      "errors": [
+        "permission_denied",
+        "invalid_arguments",
+        "revision_conflict",
+        "not_found",
+        "needs_decision"
+      ]
+    },
+    {
+      "id": "editor.remove",
+      "tool": "editor_remove",
+      "scope": "edit",
+      "description": "editor remove.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "occurrenceIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 500
+          },
+          "expectedRevision": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "idempotencyKey": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "occurrenceIds",
+          "expectedRevision",
+          "idempotencyKey"
+        ],
+        "additionalProperties": false
+      },
+      "mutates": true,
+      "precondition": "Use state.get revision and a new idempotencyKey.",
+      "errors": [
+        "permission_denied",
+        "invalid_arguments",
+        "revision_conflict",
+        "not_found",
+        "needs_decision"
+      ]
+    },
+    {
+      "id": "editor.clear",
+      "tool": "editor_clear",
+      "scope": "edit",
+      "description": "editor clear.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "decision": {
+            "type": "string",
+            "enum": [
+              "discard"
+            ]
+          },
+          "expectedRevision": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "idempotencyKey": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "expectedRevision",
+          "idempotencyKey"
+        ],
+        "additionalProperties": false
+      },
+      "mutates": true,
+      "precondition": "Use state.get revision and a new idempotencyKey.",
+      "errors": [
+        "permission_denied",
+        "invalid_arguments",
+        "revision_conflict",
+        "not_found",
+        "needs_decision"
+      ]
+    },
+    {
+      "id": "editor.sort",
+      "tool": "editor_sort",
+      "scope": "edit",
+      "description": "editor sort.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "expectedRevision": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "idempotencyKey": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "expectedRevision",
+          "idempotencyKey"
+        ],
+        "additionalProperties": false
+      },
+      "mutates": true,
+      "precondition": "Use state.get revision and a new idempotencyKey.",
+      "errors": [
+        "permission_denied",
+        "invalid_arguments",
+        "revision_conflict",
+        "not_found",
+        "needs_decision"
+      ]
+    },
+    {
+      "id": "editor.up",
+      "tool": "editor_up",
+      "scope": "edit",
+      "description": "editor up.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "occurrenceIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 500
+          },
+          "expectedRevision": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "idempotencyKey": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "occurrenceIds",
+          "expectedRevision",
+          "idempotencyKey"
+        ],
+        "additionalProperties": false
+      },
+      "mutates": true,
+      "precondition": "Use state.get revision and a new idempotencyKey.",
+      "errors": [
+        "permission_denied",
+        "invalid_arguments",
+        "revision_conflict",
+        "not_found",
+        "needs_decision"
+      ]
+    },
+    {
+      "id": "editor.down",
+      "tool": "editor_down",
+      "scope": "edit",
+      "description": "editor down.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "occurrenceIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 500
+          },
+          "expectedRevision": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "idempotencyKey": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "occurrenceIds",
+          "expectedRevision",
+          "idempotencyKey"
+        ],
+        "additionalProperties": false
+      },
+      "mutates": true,
+      "precondition": "Use state.get revision and a new idempotencyKey.",
+      "errors": [
+        "permission_denied",
+        "invalid_arguments",
+        "revision_conflict",
+        "not_found",
+        "needs_decision"
+      ]
+    },
+    {
+      "id": "editor.undo",
+      "tool": "editor_undo",
+      "scope": "edit",
+      "description": "editor undo.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "expectedRevision": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "idempotencyKey": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "expectedRevision",
+          "idempotencyKey"
+        ],
+        "additionalProperties": false
+      },
+      "mutates": true,
+      "precondition": "Use state.get revision and a new idempotencyKey.",
+      "errors": [
+        "permission_denied",
+        "invalid_arguments",
+        "revision_conflict",
+        "not_found",
+        "needs_decision"
+      ]
+    },
+    {
+      "id": "editor.redo",
+      "tool": "editor_redo",
+      "scope": "edit",
+      "description": "editor redo.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "expectedRevision": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "idempotencyKey": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "expectedRevision",
+          "idempotencyKey"
+        ],
+        "additionalProperties": false
+      },
+      "mutates": true,
+      "precondition": "Use state.get revision and a new idempotencyKey.",
+      "errors": [
+        "permission_denied",
+        "invalid_arguments",
+        "revision_conflict",
+        "not_found",
+        "needs_decision"
+      ]
+    },
+    {
+      "id": "queue.append",
+      "tool": "queue_append",
+      "scope": "edit",
+      "description": "Append occurrences from the other pane to queue.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "occurrenceIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 500
+          },
+          "expectedRevision": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "idempotencyKey": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "occurrenceIds",
+          "expectedRevision",
+          "idempotencyKey"
+        ],
+        "additionalProperties": false
+      },
+      "mutates": true,
+      "precondition": "Use state.get revision and a new idempotencyKey.",
+      "errors": [
+        "permission_denied",
+        "invalid_arguments",
+        "revision_conflict",
+        "not_found",
+        "needs_decision"
+      ]
+    },
+    {
+      "id": "queue.copy",
+      "tool": "queue_copy",
+      "scope": "edit",
+      "description": "queue copy.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "occurrenceIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 500
+          },
+          "beforeOccurrenceId": {
+            "type": "string"
+          },
+          "expectedRevision": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "idempotencyKey": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "occurrenceIds",
+          "expectedRevision",
+          "idempotencyKey"
+        ],
+        "additionalProperties": false
+      },
+      "mutates": true,
+      "precondition": "Use state.get revision and a new idempotencyKey.",
+      "errors": [
+        "permission_denied",
+        "invalid_arguments",
+        "revision_conflict",
+        "not_found",
+        "needs_decision"
+      ]
+    },
+    {
+      "id": "queue.move",
+      "tool": "queue_move",
+      "scope": "edit",
+      "description": "queue move.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "occurrenceIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 500
+          },
+          "beforeOccurrenceId": {
+            "type": "string"
+          },
+          "expectedRevision": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "idempotencyKey": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "occurrenceIds",
+          "expectedRevision",
+          "idempotencyKey"
+        ],
+        "additionalProperties": false
+      },
+      "mutates": true,
+      "precondition": "Use state.get revision and a new idempotencyKey.",
+      "errors": [
+        "permission_denied",
+        "invalid_arguments",
+        "revision_conflict",
+        "not_found",
+        "needs_decision"
+      ]
+    },
+    {
+      "id": "queue.remove",
+      "tool": "queue_remove",
+      "scope": "edit",
+      "description": "queue remove.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "occurrenceIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 500
+          },
+          "expectedRevision": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "idempotencyKey": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "occurrenceIds",
+          "expectedRevision",
+          "idempotencyKey"
+        ],
+        "additionalProperties": false
+      },
+      "mutates": true,
+      "precondition": "Use state.get revision and a new idempotencyKey.",
+      "errors": [
+        "permission_denied",
+        "invalid_arguments",
+        "revision_conflict",
+        "not_found",
+        "needs_decision"
+      ]
+    },
+    {
+      "id": "queue.clear",
+      "tool": "queue_clear",
+      "scope": "edit",
+      "description": "queue clear.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "decision": {
+            "type": "string",
+            "enum": [
+              "discard"
+            ]
+          },
+          "expectedRevision": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "idempotencyKey": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "expectedRevision",
+          "idempotencyKey"
+        ],
+        "additionalProperties": false
+      },
+      "mutates": true,
+      "precondition": "Use state.get revision and a new idempotencyKey.",
+      "errors": [
+        "permission_denied",
+        "invalid_arguments",
+        "revision_conflict",
+        "not_found",
+        "needs_decision"
+      ]
+    },
+    {
+      "id": "queue.sort",
+      "tool": "queue_sort",
+      "scope": "edit",
+      "description": "queue sort.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "expectedRevision": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "idempotencyKey": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "expectedRevision",
+          "idempotencyKey"
+        ],
+        "additionalProperties": false
+      },
+      "mutates": true,
+      "precondition": "Use state.get revision and a new idempotencyKey.",
+      "errors": [
+        "permission_denied",
+        "invalid_arguments",
+        "revision_conflict",
+        "not_found",
+        "needs_decision"
+      ]
+    },
+    {
+      "id": "queue.up",
+      "tool": "queue_up",
+      "scope": "edit",
+      "description": "queue up.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "occurrenceIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 500
+          },
+          "expectedRevision": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "idempotencyKey": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "occurrenceIds",
+          "expectedRevision",
+          "idempotencyKey"
+        ],
+        "additionalProperties": false
+      },
+      "mutates": true,
+      "precondition": "Use state.get revision and a new idempotencyKey.",
+      "errors": [
+        "permission_denied",
+        "invalid_arguments",
+        "revision_conflict",
+        "not_found",
+        "needs_decision"
+      ]
+    },
+    {
+      "id": "queue.down",
+      "tool": "queue_down",
+      "scope": "edit",
+      "description": "queue down.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "occurrenceIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 500
+          },
+          "expectedRevision": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "idempotencyKey": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "occurrenceIds",
+          "expectedRevision",
+          "idempotencyKey"
+        ],
+        "additionalProperties": false
+      },
+      "mutates": true,
+      "precondition": "Use state.get revision and a new idempotencyKey.",
+      "errors": [
+        "permission_denied",
+        "invalid_arguments",
+        "revision_conflict",
+        "not_found",
+        "needs_decision"
+      ]
+    },
+    {
+      "id": "queue.undo",
+      "tool": "queue_undo",
+      "scope": "edit",
+      "description": "queue undo.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "expectedRevision": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "idempotencyKey": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "expectedRevision",
+          "idempotencyKey"
+        ],
+        "additionalProperties": false
+      },
+      "mutates": true,
+      "precondition": "Use state.get revision and a new idempotencyKey.",
+      "errors": [
+        "permission_denied",
+        "invalid_arguments",
+        "revision_conflict",
+        "not_found",
+        "needs_decision"
+      ]
+    },
+    {
+      "id": "queue.redo",
+      "tool": "queue_redo",
+      "scope": "edit",
+      "description": "queue redo.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "expectedRevision": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "idempotencyKey": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "expectedRevision",
+          "idempotencyKey"
+        ],
+        "additionalProperties": false
+      },
+      "mutates": true,
+      "precondition": "Use state.get revision and a new idempotencyKey.",
+      "errors": [
+        "permission_denied",
+        "invalid_arguments",
+        "revision_conflict",
+        "not_found",
+        "needs_decision"
+      ]
+    },
+    {
+      "id": "queue.next",
+      "tool": "queue_next",
+      "scope": "edit",
+      "description": "Insert editor occurrences after the current item.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "occurrenceIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 500
+          },
+          "expectedRevision": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "idempotencyKey": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "occurrenceIds",
+          "expectedRevision",
+          "idempotencyKey"
+        ],
+        "additionalProperties": false
+      },
+      "mutates": true,
+      "precondition": "Use state.get revision and a new idempotencyKey.",
+      "errors": [
+        "permission_denied",
+        "invalid_arguments",
+        "revision_conflict",
+        "not_found",
+        "needs_decision"
+      ]
+    },
+    {
+      "id": "queue.save",
+      "tool": "queue_save",
+      "scope": "edit",
+      "description": "Commit the current queue to its original source.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "expectedRevision": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "idempotencyKey": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "expectedRevision",
+          "idempotencyKey"
+        ],
+        "additionalProperties": false
+      },
+      "mutates": true,
+      "precondition": "Use state.get revision and a new idempotencyKey.",
+      "errors": [
+        "permission_denied",
+        "invalid_arguments",
+        "revision_conflict",
+        "not_found",
+        "needs_decision"
+      ]
+    },
+    {
+      "id": "queue.saveAs",
+      "tool": "queue_saveAs",
+      "scope": "edit",
+      "description": "Commit the queue to a new named playlist.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "expectedRevision": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "idempotencyKey": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "expectedRevision",
+          "idempotencyKey"
+        ],
+        "additionalProperties": false
+      },
+      "mutates": true,
+      "precondition": "Use state.get revision and a new idempotencyKey.",
+      "errors": [
+        "permission_denied",
+        "invalid_arguments",
+        "revision_conflict",
+        "not_found",
+        "needs_decision"
+      ]
+    },
+    {
+      "id": "layout.set",
+      "tool": "layout_set",
+      "scope": "edit",
+      "description": "Set panel visibility and preferred main, left Playlists or Length column widths in DIPs.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "editorVisible": {
+            "type": "boolean"
+          },
+          "queueVisible": {
+            "type": "boolean"
+          },
+          "mainWidth": {
+            "type": "number",
+            "minimum": 438
+          },
+          "playlistWidth": {
+            "type": "number",
+            "minimum": 348
+          },
+          "lengthWidth": {
+            "type": "number",
+            "minimum": 72,
+            "maximum": 240
+          },
+          "expectedRevision": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "idempotencyKey": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "expectedRevision",
+          "idempotencyKey"
+        ],
+        "additionalProperties": false
+      },
+      "mutates": true,
+      "precondition": "Use state.get revision and a new idempotencyKey.",
+      "errors": [
+        "permission_denied",
+        "invalid_arguments",
+        "revision_conflict",
+        "not_found",
+        "needs_decision"
+      ]
+    },
+    {
+      "id": "ui.focus",
+      "tool": "ui_focus",
+      "scope": "edit",
+      "description": "Target editor or queue.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string"
+          },
+          "expectedRevision": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "idempotencyKey": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "target",
+          "expectedRevision",
+          "idempotencyKey"
+        ],
+        "additionalProperties": false
+      },
+      "mutates": true,
+      "precondition": "Use state.get revision and a new idempotencyKey.",
+      "errors": [
+        "permission_denied",
+        "invalid_arguments",
+        "revision_conflict",
+        "not_found",
+        "needs_decision"
+      ]
+    },
+    {
+      "id": "ui.reveal",
+      "tool": "ui_reveal",
+      "scope": "edit",
+      "description": "Target editor or queue.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string"
+          },
+          "occurrenceId": {
+            "type": "string"
+          },
+          "expectedRevision": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "idempotencyKey": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "target",
+          "occurrenceId",
+          "expectedRevision",
+          "idempotencyKey"
+        ],
+        "additionalProperties": false
+      },
+      "mutates": true,
+      "precondition": "Use state.get revision and a new idempotencyKey.",
+      "errors": [
+        "permission_denied",
+        "invalid_arguments",
+        "revision_conflict",
+        "not_found",
+        "needs_decision"
+      ]
+    },
+    {
+      "id": "ui.select",
+      "tool": "ui_select",
+      "scope": "edit",
+      "description": "Target editor or queue.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string"
+          },
+          "occurrenceIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 500
+          },
+          "expectedRevision": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "idempotencyKey": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "target",
+          "occurrenceIds",
+          "expectedRevision",
+          "idempotencyKey"
+        ],
+        "additionalProperties": false
+      },
+      "mutates": true,
+      "precondition": "Use state.get revision and a new idempotencyKey.",
+      "errors": [
+        "permission_denied",
+        "invalid_arguments",
+        "revision_conflict",
+        "not_found",
+        "needs_decision"
+      ]
+    },
+    {
+      "id": "settings.bling",
+      "tool": "settings_bling",
+      "scope": "edit",
+      "description": "Set jewel lighting and button animations. Reduced motion takes priority.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          },
+          "expectedRevision": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "idempotencyKey": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "enabled",
+          "expectedRevision",
+          "idempotencyKey"
+        ],
+        "additionalProperties": false
+      },
+      "mutates": true,
+      "precondition": "Use state.get revision and a new idempotencyKey.",
+      "errors": [
+        "permission_denied",
+        "invalid_arguments",
+        "revision_conflict",
+        "not_found",
+        "needs_decision"
+      ]
+    },
+    {
+      "id": "settings.motion",
+      "tool": "settings_motion",
+      "scope": "edit",
+      "description": "Set reduced motion.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          },
+          "expectedRevision": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "idempotencyKey": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "enabled",
+          "expectedRevision",
+          "idempotencyKey"
+        ],
+        "additionalProperties": false
+      },
+      "mutates": true,
+      "precondition": "Use state.get revision and a new idempotencyKey.",
+      "errors": [
+        "permission_denied",
+        "invalid_arguments",
+        "revision_conflict",
+        "not_found",
+        "needs_decision"
+      ]
+    },
+    {
+      "id": "settings.recall",
+      "tool": "settings_recall",
+      "scope": "edit",
+      "description": "Set recall.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          },
+          "expectedRevision": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "idempotencyKey": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "enabled",
+          "expectedRevision",
+          "idempotencyKey"
+        ],
+        "additionalProperties": false
+      },
+      "mutates": true,
+      "precondition": "Use state.get revision and a new idempotencyKey.",
+      "errors": [
+        "permission_denied",
+        "invalid_arguments",
+        "revision_conflict",
+        "not_found",
+        "needs_decision"
+      ]
+    },
+    {
+      "id": "settings.metadata",
+      "tool": "settings_metadata",
+      "scope": "edit",
+      "description": "Set metadata.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          },
+          "expectedRevision": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "idempotencyKey": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "enabled",
+          "expectedRevision",
+          "idempotencyKey"
+        ],
+        "additionalProperties": false
+      },
+      "mutates": true,
+      "precondition": "Use state.get revision and a new idempotencyKey.",
+      "errors": [
+        "permission_denied",
+        "invalid_arguments",
+        "revision_conflict",
+        "not_found",
+        "needs_decision"
+      ]
+    },
+    {
+      "id": "settings.keys",
+      "tool": "settings_keys",
+      "scope": "edit",
+      "description": "Set keys.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          },
+          "expectedRevision": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "idempotencyKey": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "enabled",
+          "expectedRevision",
+          "idempotencyKey"
+        ],
+        "additionalProperties": false
+      },
+      "mutates": true,
+      "precondition": "Use state.get revision and a new idempotencyKey.",
+      "errors": [
+        "permission_denied",
+        "invalid_arguments",
+        "revision_conflict",
+        "not_found",
+        "needs_decision"
+      ]
+    },
+    {
+      "id": "window.minimize",
+      "tool": "window_minimize",
+      "scope": "edit",
+      "description": "Window minimize.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "expectedRevision": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "idempotencyKey": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "expectedRevision",
+          "idempotencyKey"
+        ],
+        "additionalProperties": false
+      },
+      "mutates": true,
+      "precondition": "Use state.get revision and a new idempotencyKey.",
+      "errors": [
+        "permission_denied",
+        "invalid_arguments",
+        "revision_conflict",
+        "not_found",
+        "needs_decision"
+      ]
+    },
+    {
+      "id": "window.maximize",
+      "tool": "window_maximize",
+      "scope": "edit",
+      "description": "Window maximize.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "expectedRevision": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "idempotencyKey": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "expectedRevision",
+          "idempotencyKey"
+        ],
+        "additionalProperties": false
+      },
+      "mutates": true,
+      "precondition": "Use state.get revision and a new idempotencyKey.",
+      "errors": [
+        "permission_denied",
+        "invalid_arguments",
+        "revision_conflict",
+        "not_found",
+        "needs_decision"
+      ]
+    },
+    {
+      "id": "window.restore",
+      "tool": "window_restore",
+      "scope": "edit",
+      "description": "Window restore.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "expectedRevision": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "idempotencyKey": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "expectedRevision",
+          "idempotencyKey"
+        ],
+        "additionalProperties": false
+      },
+      "mutates": true,
+      "precondition": "Use state.get revision and a new idempotencyKey.",
+      "errors": [
+        "permission_denied",
+        "invalid_arguments",
+        "revision_conflict",
+        "not_found",
+        "needs_decision"
+      ]
+    },
+    {
+      "id": "window.exit",
+      "tool": "window_exit",
+      "scope": "edit",
+      "description": "Window exit.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "expectedRevision": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "idempotencyKey": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "expectedRevision",
+          "idempotencyKey"
+        ],
+        "additionalProperties": false
+      },
+      "mutates": true,
+      "precondition": "Use state.get revision and a new idempotencyKey.",
+      "errors": [
+        "permission_denied",
+        "invalid_arguments",
+        "revision_conflict",
+        "not_found",
+        "needs_decision"
+      ]
+    }
+  ]
+}

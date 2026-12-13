@@ -1,0 +1,7 @@
+<Solution>
+ <Project Path="Player/Emerald.csproj" />
+ <Project Path="Core/Emerald.Core.csproj" />
+ <Project Path="Cli/Emerald.Cli.csproj" />
+ <Project Path="Mcp/Emerald.Mcp.csproj" />
+ <Project Path="Tests/Emerald.Tests.csproj" />
+</Solution>

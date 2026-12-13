@@ -1,0 +1,194 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:e="clr-namespace:Emerald">
+ <SolidColorBrush x:Key="Text" Color="#FAFFFC"/>
+ <SolidColorBrush x:Key="Line" Color="#335D977D"/>
+ <SolidColorBrush x:Key="Surface" Color="#001910"/>
+ <!-- WPF shows FocusVisualStyle for keyboard navigation only. Keep the cue
+      inside the control without outlining the cut edges or round bezel. -->
+ <Style x:Key="KeyboardFocus" TargetType="Control">
+  <Setter Property="Template"><Setter.Value>
+   <ControlTemplate TargetType="Control">
+    <Grid IsHitTestVisible="False">
+     <Path VerticalAlignment="Bottom" HorizontalAlignment="Center" Margin="0,0,0,3"
+           Data="M0,0 H18 L15,4 H3 Z" Fill="#92FFCF" Stroke="#00150D" StrokeThickness="1"/>
+    </Grid>
+   </ControlTemplate>
+  </Setter.Value></Setter>
+ </Style>
+ <Style TargetType="ToolTip">
+  <Setter Property="Background" Value="#002A1B"/><Setter Property="Foreground" Value="{DynamicResource Text}"/><Setter Property="BorderBrush" Value="#57DBA5"/><Setter Property="Padding" Value="9,5"/><Setter Property="FontSize" Value="14"/>
+ </Style>
+ <Style TargetType="ContextMenu">
+  <Setter Property="Background" Value="#002217"/><Setter Property="Foreground" Value="{DynamicResource Text}"/><Setter Property="BorderBrush" Value="#4E967F"/><Setter Property="FontSize" Value="14"/><Setter Property="Padding" Value="4"/>
+  <Style.Resources>
+   <SolidColorBrush x:Key="{x:Static SystemColors.MenuBrushKey}" Color="#002217"/>
+   <SolidColorBrush x:Key="{x:Static SystemColors.MenuTextBrushKey}" Color="White"/>
+  </Style.Resources>
+ </Style>
+ <Style TargetType="MenuItem">
+  <Setter Property="Foreground" Value="{DynamicResource Text}"/><Setter Property="Background" Value="#002217"/><Setter Property="Padding" Value="8,5"/>
+  <Style.Triggers><Trigger Property="IsHighlighted" Value="True"><Setter Property="Foreground" Value="Black"/></Trigger></Style.Triggers>
+ </Style>
+ <Style TargetType="TextBox">
+  <Setter Property="Background" Value="{DynamicResource Surface}"/><Setter Property="Foreground" Value="{DynamicResource Text}"/>
+  <Setter Property="CaretBrush" Value="White"/><Setter Property="BorderBrush" Value="#3FC687"/><Setter Property="VerticalContentAlignment" Value="Center"/><Setter Property="Padding" Value="6,2"/>
+ </Style>
+ <Style TargetType="e:JewelButton">
+  <Setter Property="FocusVisualStyle" Value="{StaticResource KeyboardFocus}"/>
+  <Setter Property="Foreground" Value="{DynamicResource Text}"/><Setter Property="Padding" Value="6"/>
+  <Setter Property="Cursor" Value="Hand"/><Setter Property="ToolTipService.ShowOnDisabled" Value="True"/>
+  <Setter Property="Template"><Setter.Value>
+   <ControlTemplate TargetType="e:JewelButton">
+    <Grid Background="Transparent">
+     <Grid x:Name="Face">
+      <e:Crystal x:Name="Gem" Kind="{TemplateBinding Gem}"/>
+      <e:JewelLight x:Name="Reflection" IsHitTestVisible="False"/>
+      <e:Glyph x:Name="PreviousIcon" Opacity="0" Margin="{TemplateBinding Padding}" IsHitTestVisible="False"/>
+      <e:Glyph x:Name="Icon" Shape="{TemplateBinding Mark}" Margin="{TemplateBinding Padding}"/>
+      <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" RecognizesAccessKey="True"/>
+      <Ellipse x:Name="Glint" Opacity="0" IsHitTestVisible="False">
+       <Ellipse.Fill>
+        <RadialGradientBrush>
+         <GradientStop Color="#46ACFFCE" Offset="0"/>
+         <GradientStop Color="#0000FC81" Offset="1"/>
+        </RadialGradientBrush>
+       </Ellipse.Fill>
+      </Ellipse>
+     </Grid>
+    </Grid>
+    <ControlTemplate.Triggers>
+     <Trigger Property="Gem" Value="Plain"><Setter TargetName="Gem" Property="Visibility" Value="Hidden"/></Trigger>
+     <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Glint" Property="Opacity" Value="1"/></Trigger>
+     <Trigger Property="IsPressed" Value="True"><Setter TargetName="Face" Property="Opacity" Value=".79"/></Trigger>
+     <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Face" Property="Opacity" Value=".56"/></Trigger>
+    </ControlTemplate.Triggers>
+   </ControlTemplate>
+  </Setter.Value></Setter>
+ </Style>
+ <ControlTemplate TargetType="RepeatButton" x:Key="RailClick"><Border Background="Transparent"/></ControlTemplate>
+ <ControlTemplate TargetType="Thumb" x:Key="VolumeJewel">
+  <Grid Height="15" VerticalAlignment="Center">
+   <e:Crystal Kind="Thumb"/>
+   <e:JewelLight Surface="Volume"/>
+  </Grid>
+ </ControlTemplate>
+ <Style TargetType="Slider">
+  <Setter Property="FocusVisualStyle" Value="{StaticResource KeyboardFocus}"/>
+  <Setter Property="Height" Value="26"/><Setter Property="Cursor" Value="Hand"/>
+  <Setter Property="Template"><Setter.Value>
+   <ControlTemplate TargetType="Slider">
+    <Grid Background="Transparent">
+     <e:Crystal Kind="Track" Height="11" VerticalAlignment="Center" x:Name="Rail"/>
+     <Track x:Name="PART_Track">
+      <Track.DecreaseRepeatButton><RepeatButton x:Name="Decrease" Command="Slider.DecreaseLarge"><RepeatButton.Template><ControlTemplate><e:Crystal Kind="Fill" Height="10" VerticalAlignment="Center"/></ControlTemplate></RepeatButton.Template></RepeatButton></Track.DecreaseRepeatButton>
+      <Track.Thumb><Thumb Width="6" x:Name="Grip"><Thumb.Template><ControlTemplate><e:Crystal Kind="Thumb" Height="12" VerticalAlignment="Center"/></ControlTemplate></Thumb.Template></Thumb></Track.Thumb>
+      <Track.IncreaseRepeatButton><RepeatButton Command="Slider.IncreaseLarge" Template="{StaticResource RailClick}"/></Track.IncreaseRepeatButton>
+     </Track>
+    </Grid>
+    <ControlTemplate.Triggers>
+     <Trigger Property="Tag" Value="Volume"><Setter TargetName="Rail" Property="Height" Value="5"/><Setter TargetName="Decrease" Property="Template" Value="{StaticResource RailClick}"/><Setter TargetName="Grip" Property="Width" Value="15"/><Setter TargetName="Grip" Property="Template" Value="{StaticResource VolumeJewel}"/></Trigger>
+    </ControlTemplate.Triggers>
+   </ControlTemplate>
+  </Setter.Value></Setter>
+ </Style>
+ <Style TargetType="ScrollBar">
+  <Setter Property="Width" Value="15"/><Setter Property="MinHeight" Value="10"/>
+  <Setter Property="Template"><Setter.Value>
+   <ControlTemplate TargetType="ScrollBar">
+    <Grid Margin="2,6"><e:Crystal Kind="Track"/>
+     <Track x:Name="PART_Track" IsDirectionReversed="True" Orientation="Vertical">
+      <Track.DecreaseRepeatButton><RepeatButton Command="ScrollBar.PageUpCommand" Template="{StaticResource RailClick}"/></Track.DecreaseRepeatButton>
+      <Track.Thumb>
+       <Thumb MinHeight="18"><Thumb.Template><ControlTemplate TargetType="Thumb">
+        <Grid>
+         <e:Crystal Kind="Fill"/>
+         <e:JewelLight Surface="Scroll"/>
+        </Grid>
+       </ControlTemplate></Thumb.Template></Thumb>
+      </Track.Thumb>
+      <Track.IncreaseRepeatButton><RepeatButton Command="ScrollBar.PageDownCommand" Template="{StaticResource RailClick}"/></Track.IncreaseRepeatButton>
+     </Track>
+    </Grid>
+   </ControlTemplate>
+  </Setter.Value></Setter>
+ </Style>
+ <Style TargetType="ListBox">
+  <Setter Property="Background" Value="Transparent"/><Setter Property="BorderThickness" Value="0"/><Setter Property="Padding" Value="0"/>
+  <Setter Property="Foreground" Value="{DynamicResource Text}"/><Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled"/>
+  <Setter Property="ScrollViewer.VerticalScrollBarVisibility" Value="Auto"/><Setter Property="ScrollViewer.CanContentScroll" Value="True"/>
+  <Setter Property="VirtualizingPanel.IsVirtualizing" Value="True"/><Setter Property="VirtualizingPanel.VirtualizationMode" Value="Recycling"/>
+  <Setter Property="VirtualizingPanel.ScrollUnit" Value="Pixel"/><Setter Property="AllowDrop" Value="True"/>
+  <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+ </Style>
+ <Style TargetType="ListBoxItem">
+  <!-- The recycling panel can arrange rows at a previous, wider extent for
+       long titles. Keep each row at the visible width, excluding the scrollbar. -->
+  <Setter Property="Width" Value="{Binding ActualWidth, RelativeSource={RelativeSource AncestorType={x:Type ScrollContentPresenter}}}"/>
+  <Setter Property="HorizontalAlignment" Value="Left"/>
+  <Setter Property="FocusVisualStyle" Value="{StaticResource KeyboardFocus}"/>
+  <Setter Property="Foreground" Value="{DynamicResource Text}"/><Setter Property="MinHeight" Value="38"/>
+  <Setter Property="ToolTip" Value="{Binding Label}"/><Setter Property="AutomationProperties.Name" Value="{Binding Label}"/>
+  <Setter Property="AutomationProperties.AutomationId" Value="{Binding Id}"/>
+  <Setter Property="Template"><Setter.Value>
+   <ControlTemplate TargetType="ListBoxItem">
+    <Grid Background="Transparent">
+     <Border x:Name="Hover" Background="Transparent"/>
+     <e:Crystal Kind="Selected" Visibility="Hidden" x:Name="Band"/>
+     <ContentPresenter VerticalAlignment="Stretch"/>
+    </Grid>
+    <ControlTemplate.Triggers>
+     <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Hover" Property="Background" Value="#2000F889"/></Trigger>
+     <Trigger Property="IsSelected" Value="True"><Setter TargetName="Band" Property="Visibility" Value="Visible"/></Trigger>
+    </ControlTemplate.Triggers>
+   </ControlTemplate>
+  </Setter.Value></Setter>
+ </Style>
+ <!-- QueueRow owns the one playing jewel. Editing selections use a small
+      inset marker, so they cannot be mistaken for another playing track. -->
+ <Style x:Key="QueueItem" TargetType="ListBoxItem" BasedOn="{StaticResource {x:Type ListBoxItem}}">
+  <Setter Property="Template"><Setter.Value>
+   <ControlTemplate TargetType="ListBoxItem">
+    <Grid x:Name="Seat" Background="Transparent">
+     <Path x:Name="EditMark" Visibility="Hidden" HorizontalAlignment="Left" VerticalAlignment="Center"
+           Margin="12,0,0,0" Data="M0,5 L4,0 8,5 4,10 Z" Fill="#8EF8BD"/>
+     <ContentPresenter VerticalAlignment="Stretch"/>
+    </Grid>
+    <ControlTemplate.Triggers>
+     <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Seat" Property="Background" Value="#2000F889"/></Trigger>
+     <MultiDataTrigger>
+      <MultiDataTrigger.Conditions>
+       <Condition Binding="{Binding IsSelected,RelativeSource={RelativeSource Self}}" Value="True"/>
+       <Condition Binding="{Binding Active}" Value="False"/>
+      </MultiDataTrigger.Conditions>
+      <Setter TargetName="Seat" Property="Background" Value="#2C32BA83"/>
+      <Setter TargetName="EditMark" Property="Visibility" Value="Visible"/>
+     </MultiDataTrigger>
+    </ControlTemplate.Triggers>
+   </ControlTemplate>
+  </Setter.Value></Setter>
+ </Style>
+ <Style x:Key="Cell" TargetType="TextBlock">
+  <Setter Property="VerticalAlignment" Value="Center"/><Setter Property="Padding" Value="10,0"/><Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+ </Style>
+ <DataTemplate x:Key="SongRow">
+  <Grid>
+   <Grid.ColumnDefinitions><ColumnDefinition SharedSizeGroup="TrackNumber"/><ColumnDefinition/><ColumnDefinition SharedSizeGroup="TrackLength"/></Grid.ColumnDefinitions>
+   <Border Grid.ColumnSpan="3" BorderBrush="{DynamicResource Line}" BorderThickness="0,0,0,1"/>
+   <Border BorderBrush="{DynamicResource Line}" BorderThickness="0,0,1,0"><TextBlock Style="{StaticResource Cell}" Text="{Binding Number}" Padding="0,0,10,0" TextAlignment="Right"/></Border>
+   <TextBlock Grid.Column="1" Style="{StaticResource Cell}" Text="{Binding Title}"/>
+   <Border x:Name="LengthCell" Grid.Column="2" BorderBrush="#496DAB93" BorderThickness="1,0,0,0"><TextBlock Style="{StaticResource Cell}" Text="{Binding Duration}" TextAlignment="Right" Padding="0,0,12,0"/></Border>
+  </Grid>
+ </DataTemplate>
+ <DataTemplate x:Key="QueueRow">
+  <Grid>
+   <Grid.ColumnDefinitions><ColumnDefinition Width="30"/><ColumnDefinition/><ColumnDefinition Width="109"/></Grid.ColumnDefinitions>
+   <e:Crystal x:Name="Playing" Grid.ColumnSpan="3" Kind="Selected" Visibility="Hidden"/>
+   <Border Grid.ColumnSpan="3" BorderBrush="{DynamicResource Line}" BorderThickness="0,0,0,1"/>
+   <e:Glyph x:Name="Indicator" Shape="bars" Visibility="Hidden" Width="21" Height="21" Margin="5,0,0,0"/>
+   <TextBlock Grid.Column="1" Style="{StaticResource Cell}" Text="{Binding Title}" Padding="3,0"/>
+   <Border Grid.Column="2" BorderBrush="#496DAB93" BorderThickness="1,0,0,0"><TextBlock Style="{StaticResource Cell}" Text="{Binding Duration}" Padding="0,0,46,0" TextAlignment="Right"/></Border>
+  </Grid>
+  <DataTemplate.Triggers>
+   <DataTrigger Binding="{Binding Active}" Value="True"><Setter TargetName="Playing" Property="Visibility" Value="Visible"/><Setter TargetName="Indicator" Property="Visibility" Value="Visible"/></DataTrigger>
+  </DataTemplate.Triggers>
+ </DataTemplate>
+</ResourceDictionary>

@@ -1,0 +1,13 @@
+<Project>
+ <PropertyGroup>
+   <TargetFramework>net10.0</TargetFramework>
+   <LangVersion>14</LangVersion>
+   <Nullable>enable</Nullable>
+   <ImplicitUsings>enable</ImplicitUsings>
+   <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+   <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+   <RestorePackagesPath>$(MSBuildThisFileDirectory).packages</RestorePackagesPath>
+   <Version>0.1.8</Version>
+   <Company>Jewelled</Company>
+ </PropertyGroup>
+</Project>

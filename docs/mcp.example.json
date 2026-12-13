@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "emerald": {
+      "command": "C:\\path\\to\\Jewelled-Media-Player\\artifacts\\Release\\Emerald.Mcp.exe",
+      "args": []
+    }
+  }
+}

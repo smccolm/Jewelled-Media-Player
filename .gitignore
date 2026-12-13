@@ -1,0 +1,15 @@
+.tools/
+.packages/
+artifacts/
+**/bin/
+**/obj/
+*.user
+.vs/
+TestResults/
+__pycache__/
+*.pyc
+*.db
+*.db-shm
+*.db-wal
+.env
+/docs/mcp.json
