@@ -9,7 +9,9 @@ A local music and video player for **Windows 11** with a Winamp-inspired layout 
 
 Keep a playlist open on the left, play a different queue on the right, or fold both panels away and leave just the player on your desktop.
 
-![Jewelled Media Player with the Suno playlist on the left and Echoes Fade IX selected in the playback queue on the right](./Assets/screenshot.png)
+![Emerald with the Suno playlist on the left and Naraphim – Echoes Fade VI selected in the queue at 0:37 of 4:22](./Assets/screenshot.png)
+
+*Emerald v0.1.17 preview. The faceted Play and Stop buttons sparkle at different points around their rims.*
 
 ---
 
