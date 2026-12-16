@@ -17,6 +17,9 @@ public partial class MainWindow
     internal bool ReflectionsEnabled {get;private set;}
     readonly DispatcherTimer glintTimer=new(DispatcherPriority.Background);
     JewelLight? lastGlint;
+    readonly Queue<JewelButton> sparkOrder=new();
+    readonly GlintSchedule glints=new(Random.Shared);
+    int cyclesToButton;
 
     void EnableReflections(bool enabled)
     {
@@ -25,18 +28,45 @@ public partial class MainWindow
         {
             glintTimer.Stop();
             lastGlint=null;
+            sparkOrder.Clear();
             foreach(var light in Reflections)light.Stop();
         }
         else if(!glintTimer.IsEnabled)
         {
-            glintTimer.Interval=TimeSpan.FromSeconds(Random.Shared.Next(7,12));
+            glints.Reset();
+            cyclesToButton=1;
+            glintTimer.Interval=TimeSpan.FromMilliseconds(glints.DelayMs);
             glintTimer.Start();
         }
     }
-    void AmbientTick(object? sender,EventArgs e)
+    void AmbientTick(object? sender,EventArgs e)=>AmbientStep(Exposed);
+    void AmbientStep(Func<JewelLight,Point,bool> visible)
     {
-        glintTimer.Interval=TimeSpan.FromSeconds(Random.Shared.Next(7,17));
-        if(!closing && Mouse.Captured==null && !scrubbing)IlluminateOne(Exposed);
+        if(!ReflectionsEnabled || closing)return;
+        var slot=glints.Advance();
+        glintTimer.Interval=TimeSpan.FromMilliseconds(glints.DelayMs);
+        if(Mouse.Captured!=null || scrubbing)return;
+        if(slot==GlintSlot.Play){Play.TrySpark(visible);return;}
+        if(slot==GlintSlot.Stop){StopButton.TrySpark(visible);return;}
+        if(jewels.Any(b=>b.Reflecting) || Reflections.Any(l=>l.Phase>=0))return;
+        if(--cyclesToButton==0)
+        {
+            cyclesToButton=Random.Shared.Next(2,4);
+            if(SparkAnotherButton(visible))return;
+        }
+        IlluminateOne(visible);
+    }
+    bool SparkAnotherButton(Func<JewelLight,Point,bool> visible)
+    {
+        if(sparkOrder.Count==0)
+        {
+            var buttons=jewels.Where(b=>b!=Play && b!=StopButton).ToArray();
+            Random.Shared.Shuffle(buttons);
+            foreach(var b in buttons)sparkOrder.Enqueue(b);
+        }
+        while(sparkOrder.TryDequeue(out var button))
+            if(button.TrySpark(visible))return true;
+        return false;
     }
     void IlluminateOne(Func<JewelLight,Point,bool> visible)
     {
@@ -57,7 +87,7 @@ public partial class MainWindow
     static extern IntPtr WindowFromPoint(System.Drawing.Point point);
     [DllImport("user32.dll")]
     static extern IntPtr MonitorFromPoint(System.Drawing.Point point,uint flags);
-    static bool Exposed(JewelLight light,Point local)
+    internal static bool Exposed(JewelLight light,Point local)
     {
         if(PresentationSource.FromVisual(light) is not HwndSource source)return false;
         Point p=light.PointToScreen(local);

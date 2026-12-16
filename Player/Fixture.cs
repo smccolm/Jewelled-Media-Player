@@ -50,14 +50,47 @@ partial class MainWindow
                     }
                     SavePng(view,w,h,Path.Combine(folder,$"mode-{mode}.png"));
                 }
-                var gem=new Crystal{Kind="Play"};
+                // Use the deck's silver glyph, slightly larger for the taskbar.
+                var gem=new Crystal{Kind="Play",Child=new Glyph{Shape="play",Margin=new Thickness(52)}};
                 gem.Measure(new(256,256));gem.Arrange(new(new System.Windows.Size(256,256)));
-                SavePng(gem,256,256,Path.Combine(folder,"stone.png"));
+                SavePng(gem,256,256,Path.Combine(folder,"app-icon.png"));
                 await VerifyEditorColumns(folder);
                 await VerifyLighting(folder);
+                VerifyPlaybackClock(folder);
             }catch(Exception ex){File.WriteAllText(Path.Combine(folder,"failure.txt"),ex.ToString());Application.Current.Shutdown(1);return;}
             Close();
         };
+    }
+    void VerifyPlaybackClock(string folder)
+    {
+        // The capture window has no worker. Exercise the real observation
+        // handler, including a late timestamp and a missing length on the next tick.
+        var log=new List<string>();
+        string? original=s.CurrentId;
+        loadedTrack=true;
+        void Check(long elapsed,long duration,long expected,string clock)
+        {
+            Observe(new(generation,"playing",elapsed,duration));
+            log.Add($"reported={elapsed} duration={duration} displayed={Clock.Text} position={s.Position} seek={Seek.Value}");
+            if(Clock.Text!=clock || Seek.Value!=expected || s.Position!=expected ||
+               s.CurrentId!=original || state!="playing")throw new InvalidOperationException(log[^1]);
+        }
+        Check(459999,460224,459999,"7:39 / 7:40");
+        Check(463000,460224,460224,"7:40 / 7:40");
+        Check(463125,0,460224,"7:40 / 7:40");
+        Check(450000,460224,450000,"7:30 / 7:40");
+        Check(463000,460224,460224,"7:40 / 7:40");
+        Observe(new(generation,"ended"));
+        if(s.CurrentId==original || s.Position!=0 || Seek.Value!=0 || state!="opening")
+            throw new InvalidOperationException("Expected the next track only after the end event.");
+        log.Add($"Next track after end event: {Clock.Text}");
+        s.Choose(s.Queue.Rows[^1].Id);
+        int lastGeneration=generation;
+        Observe(new(generation,"ended"));
+        if(state!="ended" || loadedTrack || generation!=lastGeneration+1)
+            throw new InvalidOperationException("Expected a stop command at the end of the queue.");
+        log.Add("Stopped the decoder at the end of the queue.");
+        File.WriteAllLines(Path.Combine(folder,"playback-clock.txt"),log);
     }
     async Task VerifyEditorColumns(string folder)
     {
@@ -167,7 +200,7 @@ partial class MainWindow
         {
             Play.CatchLight();
             await Task.Delay(820);
-            Check(light.Phase<0,"The button reflection finishes");
+            Check(light.Phase<0 && !Play.Reflecting,"The button reflection finishes");
             // Sample the same WPF surface at fixed phases, free of timing jitter.
             var strip=new DrawingVisual();
             using(var dc=strip.RenderOpen())
@@ -223,6 +256,7 @@ partial class MainWindow
         check(s.Volume==32 && viewer.VerticalOffset==0 && Reflections.All(l=>l.Phase<0),"Inputs work with lighting disabled");
         await Act("settings.bling",new(){["enabled"]=true});
         check(glintTimer.IsEnabled && glintTimer.Interval.TotalSeconds is >=7 and <=16,"Idle lighting scheduled");
+        await VerifyButtonSparkles(check);
         IlluminateOne(Exposed);
         check(lastGlint==null,$"No reflection on the offscreen test window at {Left},{Top}");
         // Simulate an unobscured edge without activating the offscreen window.
@@ -237,7 +271,82 @@ partial class MainWindow
         IlluminateOne((light,point)=>true);
         check(lastGlint!=null && Deck.IsAncestorOf(lastGlint),"Compact mode skips hidden panels");
         WindowState=WindowState.Minimized;
-        check(!glintTimer.IsEnabled && Reflections.All(l=>l.Phase<0),"Minimizing suspends all reflections");
+        check(!glintTimer.IsEnabled && Reflections.All(l=>l.Phase<0) && jewels.All(b=>!b.Reflecting),"Minimizing suspends all reflections");
+    }
+    async Task VerifyButtonSparkles(Action<bool,string> check)
+    {
+        var light=Children<JewelLight>(Play).Single();
+        var stopLight=Children<JewelLight>(StopButton).Single();
+        // Enabling Bling starts a confirmation sweep. The first idle tick
+        // normally follows several seconds after that animation finishes.
+        light.Stop();
+        check(!Play.TrySpark(Exposed) && !StopButton.TrySpark(Exposed),"Covered buttons skip idle sparkles");
+        // Step the real timer schedule without waiting for the full idle interval.
+        glintTimer.Stop();
+        static Vector Offset(JewelLight l,Point p)=>p-new Point(l.ActualWidth/2,l.ActualHeight/2);
+        static bool OnRim(JewelLight l,Point p)
+        {
+            double radius=(Math.Min(l.ActualWidth,l.ActualHeight)/2-1.5)*.84;
+            return Offset(l,p).Length/radius is >=.90 and <=1;
+        }
+        foreach(var button in new[]{Play,StopButton})
+        {
+            var reflection=Children<JewelLight>(button).Single();
+            Vector previous=default,older=default;
+            bool varied=true;
+            for(int i=0;i<32 && varied;i++)
+            {
+                varied=button.TrySpark((l,p)=>{
+                    Vector next=Offset(l,p);
+                    next.Normalize();
+                    bool distinct=Math.Max(previous*next,older*next)<=Math.Sqrt(.5)+1e-9;
+                    older=previous;
+                    previous=next;
+                    return OnRim(l,p) && distinct;
+                });
+                reflection.Stop();
+            }
+            check(varied,$"{button.Gem} keeps 32 idle sparkles at least 45° from the last two positions");
+        }
+        double elapsed=glintTimer.Interval.TotalMilliseconds;
+        AmbientStep((l,p)=>l==light && OnRim(l,p));
+        await Task.Delay(100);
+        check(Play.Reflecting && jewels.Count(b=>b.Reflecting)==1,"Play sparkles on the rim without hover");
+        check(!StopButton.TrySpark((_,_)=>true),"Play blocks a simultaneous Stop sparkle");
+        StopButton.CatchLight();
+        check(!Play.TrySpark((_,_)=>true),"Stop takes priority even before the next frame");
+        await Task.Delay(100);
+        check(!Play.Reflecting && StopButton.Reflecting,"Stop hover takes over from Play");
+        stopLight.Stop();
+        bool found=false;
+        while(!found && elapsed<40000)
+        {
+            elapsed+=glintTimer.Interval.TotalMilliseconds;
+            AmbientStep((l,p)=>found=l==stopLight && OnRim(l,p));
+        }
+        await Task.Delay(100);
+        check(elapsed is >=20000 and <=40000 && StopButton.Reflecting,"Stop sparkles on the rim after 20–40 seconds");
+        check(stopLight.Phase is >0 and <1 && light.Phase<0,"Only Stop's star is visible");
+        check(!Play.TrySpark((_,_)=>true),"Stop blocks a simultaneous Play sparkle");
+        Play.CatchLight();
+        await Task.Delay(100);
+        check(Play.Reflecting && !StopButton.Reflecting,"Play hover takes over from Stop");
+        await Act("settings.bling",new(){["enabled"]=false});
+        check(!glintTimer.IsEnabled && jewels.All(b=>!b.Reflecting) && !Play.TrySpark((_,_)=>true) && !StopButton.TrySpark((_,_)=>true),
+            "Bling off cancels and blocks idle button sparkles");
+        await Act("settings.bling",new(){["enabled"]=true});
+        light.Stop();
+        check(!SparkAnotherButton((l,_)=>l==light || l==stopLight),"Shuffle excludes Play and Stop");
+        var eligible=jewels.Where(b=>b!=Play && b!=StopButton && b.IsVisible && b.IsEnabled).ToHashSet();
+        int count=eligible.Count;
+        while(eligible.Count>0)
+        {
+            check(SparkAnotherButton((l,_)=>l.TemplatedParent is JewelButton b && eligible.Remove(b)),
+                $"Shuffled sparkle {count-eligible.Count} of {count}");
+        }
+        await Act("settings.motion",new(){["enabled"]=true});
+        check(!glintTimer.IsEnabled && jewels.All(b=>!b.Reflecting),"Reduce motion cancels button sparkles");
+        await Act("settings.motion",new(){["enabled"]=false});
     }
     static void SavePng(Visual view,int width,int height,string path)
     {

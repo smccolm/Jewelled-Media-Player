@@ -1,6 +1,9 @@
 <Project Sdk="Microsoft.NET.Sdk">
  <PropertyGroup><IsTestProject>true</IsTestProject></PropertyGroup>
  <ItemGroup>
+  <Compile Include="../Tools/GemCuts/Cut.cs" Link="GemCuts/Cut.cs"/>
+  <Compile Include="../Tools/GemCuts/Optics.cs" Link="GemCuts/Optics.cs"/>
+  <Compile Include="../Player/GlintSchedule.cs" Link="GlintSchedule.cs"/>
   <ProjectReference Include="../Core/Emerald.Core.csproj"/>
   <PackageReference Include="Microsoft.NET.Test.Sdk"/>
   <PackageReference Include="xunit"/>

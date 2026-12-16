@@ -3,7 +3,7 @@
 ![Windows 11 x64](https://img.shields.io/badge/Windows_11-x64-0078D4)
 [![.NET 10](https://img.shields.io/badge/.NET-10-512BD4?logo=dotnet&logoColor=white)](./global.json)
 ![WPF](https://img.shields.io/badge/UI-WPF-5C2D91)
-[![Version](https://img.shields.io/badge/Version-v0.1.8-00875A)](./Directory.Build.props)
+[![Version](https://img.shields.io/badge/Version-v0.1.20-00875A)](./Directory.Build.props)
 
 A local music and video player for **Windows 11** with a Winamp-inspired layout and a custom **Emerald** skin.
 
@@ -17,7 +17,7 @@ Keep a playlist open on the left, play a different queue on the right, or fold b
 
 1. Drop music onto the queue, or press **Ctrl+O** to open files.
 2. Click a track in the queue to play it. An emerald highlight and a small set of bars mark the current track.
-3. Press **Ctrl+N** to create a playlist. Right-click its name to add files or a folder.
+3. Press **Ctrl+N** to create a playlist. Drag songs from File Explorer or the queue onto its name or track list to add them at the end.
 4. Click a playlist to browse and edit it while the queue keeps playing. Double-click the playlist to load it and start playback.
 
 Each panel has its own save button. The diskette on the player saves the queue back to the playlist it came from. The one in the Playlists header saves the playlist you’re editing.
@@ -29,7 +29,8 @@ Each panel has its own save button. The diskette on the player saves the queue b
 - **Compact player** — Hide the queue and Playlists independently. The angled corners and notches reveal the desktop underneath.
 - **Resizable panels** — Drag the centre divider to change the width of Playlists. Hide the queue and Playlists moves below the player to match its width. Its previous width returns when it moves back to the left.
 - **Multiple monitors** — Open and close panels on the current display. Emerald remembers the window position and panel widths between sessions.
-- **Jewel effects** — Buttons, the volume knob and scrollbars catch the light. Occasional glints travel across the frame while the player is idle.
+- **Video window** — A silver-set emerald crowns the frame. Click the round stone to play or pause. The four-corner button or F11 hides the entire frame for fullscreen viewing.
+- **Jewel effects** — Play has two rings of triangular facets. Stop has a square center. Both use [ray-traced emerald cuts](./Tools/GemCuts) for the stone and its moving reflection. A four-point star catches a different spot on the rim each time. While idle, Play or Pause sparkles every 7–16 seconds and Stop every 20–40 seconds. The two stars never overlap.
 
 Press **Ctrl+Alt+B** to turn the bling on or off. Emerald remembers your choice and respects the Windows animation and high contrast settings.
 
@@ -52,7 +53,7 @@ Playback works offline. You don’t need an account or a separate VLC installati
 
 ## 🚀 Build & Run on Windows 11
 
-This repository contains the source for **v0.1.8**, an unsigned development build.
+This repository contains the source for **v0.1.20**, an unsigned development build.
 
 ### 1. Prerequisites
 
@@ -81,7 +82,7 @@ After publishing, run the packaging script to create a per-user Windows installe
 .\Package.ps1 -NoPublish
 ```
 
-The installer is written to `artifacts\Jewelled-Setup-0.1.8-x64.exe`.
+The installer is written to `artifacts\Jewelled-Setup-0.1.20-x64.exe`.
 
 ---
 

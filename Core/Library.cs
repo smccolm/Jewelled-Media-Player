@@ -61,6 +61,12 @@ public class Sequence
         if(found.Count==0 || found.Count!=keys.Count)throw new Rule("not_found");
         return found;
     }
+    public void InsertCopies(IEnumerable<Song> rows,int? index=null)
+    {
+        var list=Rows.ToList();
+        list.InsertRange(index??list.Count,rows.Select(x=>x.Copy()));
+        Replace(list);
+    }
     public void Edit(string action,string[] ids,string? before=null)
     {
         switch(action)
@@ -208,10 +214,8 @@ public class Session
     public void Add(IEnumerable<Song> rows,bool next=false,bool editor=false)
     {
         Sequence target=editor?Editor??throw new Rule("no_playlist"):Queue;
-        var list=target.Rows.ToList();
-        int index=next?list.FindIndex(x=>x.Id==CurrentId)+1:list.Count;
-        list.InsertRange(index,rows.Select(x=>x.Copy()));target.Replace(list);
-        if(!editor)CurrentId??=list.FirstOrDefault()?.Id;
+        target.InsertCopies(rows,next?target.Rows.FindIndex(x=>x.Id==CurrentId)+1:null);
+        if(!editor)CurrentId??=target.Rows.FirstOrDefault()?.Id;
     }
     public void SaveQueue(string? name=null)
     {

@@ -1,6 +1,5 @@
 using LibVLCSharp.Shared;
 using Forms = System.Windows.Forms;
-using System.Drawing;
 
 namespace Emerald;
 
@@ -8,8 +7,9 @@ namespace Emerald;
 sealed class Decoder : IDisposable
 {
     readonly LibVLC vlc;
-    readonly Forms.Form video = new() { Text=Program.Name, BackColor=Color.Black, Width=800, Height=490, KeyPreview=true };
-    readonly Forms.Panel surface = new() {Dock=Forms.DockStyle.Fill};
+    readonly Forms.Panel surface=new(){BackColor=System.Drawing.Color.Black,TabStop=false};
+    VideoWindow? video;
+    bool VideoVisible=>video?.IsVisible==true;
     MediaPlayer? player;
     StreamMediaInput? input;
     Media? media;
@@ -17,8 +17,7 @@ sealed class Decoder : IDisposable
     int generation, volume, tick;
     long initial;
     double rate=1;
-    bool ready,exit,full;
-    Rectangle bounds;
+    bool ready,exit,bling,hasPicture;
     string? device;
 
     readonly SignalProbe? probe;
@@ -28,28 +27,49 @@ sealed class Decoder : IDisposable
         LibVLCSharp.Shared.Core.Initialize(Path.Combine(AppContext.BaseDirectory,"libvlc","win-x64"));
         vlc=new LibVLC("--ignore-config","--no-video-title-show","--no-sub-autodetect-file","--no-metadata-network-access",
             "--no-snapshot-preview","--no-osd","--quiet","--file-caching=150","--no-plugins-cache");
-        video.Controls.Add(surface);
-        _=video.Handle;
+        // Keep one native playback handle. Audio alone needs no WPF window.
         _=surface.Handle;
-        video.FormClosing+=(_,e)=>{ if(exit)return; e.Cancel=true; CloseTrack(); Send(new(generation,"closed")); };
-        video.KeyDown+=(_,e)=>{if(e.KeyCode==Forms.Keys.F11 || (full && e.KeyCode==Forms.Keys.Escape)) Fullscreen();};
-        surface.DoubleClick+=(_,_)=>Fullscreen();
     }
-    void Fullscreen()
+    void ShowVideo()
     {
-        if(!video.Visible)return;
-        if(!full) bounds=video.Bounds;
-        full=!full;
-        video.WindowState=Forms.FormWindowState.Normal;
-        video.FormBorderStyle=full ? Forms.FormBorderStyle.None : Forms.FormBorderStyle.Sizable;
-        video.Bounds=full?Forms.Screen.FromControl(video).Bounds:bounds;
+        if(video==null)
+        {
+            video=new VideoWindow(surface);
+            video.TogglePlay+=()=>{if(player is { CanPause:true } p)p.SetPause(p.IsPlaying);};
+            if(probe!=null)
+            {
+                video.ShowActivated=false;video.ShowInTaskbar=false;
+                video.WindowStartupLocation=WindowStartupLocation.Manual;
+                video.Left=-10000;video.Top=0;
+            }
+            video.Closing+=(_,e)=>{
+                if(exit)return;
+                // WPF cannot hide a window during Closing. Keep VLC's host
+                // alive for the next track and finish after the cancellation.
+                e.Cancel=true;
+                var closing=player;
+                video.Dispatcher.BeginInvoke(()=>{
+                    if(closing==null || player!=closing)return;
+                    CloseTrack();Send(new(generation,"closed"));
+                });
+            };
+        }
+        video.SetBling(bling);
+        if(!video.IsVisible)video.Show();
     }
     static void Send(Observation item) => Console.WriteLine(JsonSerializer.Serialize(item));
 
     void CloseTrack()
     {
-        if(full) Fullscreen();
-        video.Hide();
+        video?.Dismiss();
+        ReleaseMedia();
+    }
+
+    // The queue decides whether an end event means another open or a stop.
+    // Keep the window (and its fullscreen monitor) while changing decoders.
+    void ReleaseMedia()
+    {
+        hasPicture=false;
         player?.Stop();
         player?.Dispose(); player=null;
         media?.Dispose(); media=null;
@@ -62,7 +82,7 @@ sealed class Decoder : IDisposable
         if(c.Op=="open")
         {
             generation=c.Generation;
-            CloseTrack();
+            ReleaseMedia();
             stream=File.Open(c.Path!,FileMode.Open,FileAccess.Read,FileShare.Read|FileShare.Delete);
             if(Path.GetExtension(c.Path)?.ToLowerInvariant() is ".ogg" or ".oga")stream=VorbisStream.Adapt(stream);
             input=new StreamMediaInput(stream);
@@ -71,7 +91,7 @@ sealed class Decoder : IDisposable
             probe?.Connect(player);
             player.EnableKeyInput=false;
             player.EnableMouseInput=false;
-            initial=c.Position; ready=false; tick=0; volume=c.Volume; rate=c.Rate; device=c.Device;
+            initial=c.Position; ready=false; tick=0; volume=c.Volume; rate=c.Rate; device=c.Device;bling=c.Bling;
             player.Volume=volume;
             if(!string.IsNullOrEmpty(device)) player.SetOutputDevice(device);
             if(!player.Play(media)) Fail("Could not open this recording.");
@@ -94,8 +114,9 @@ sealed class Decoder : IDisposable
             case "volume": p.Volume=volume=c.Volume;break;
             case "rate": rate=c.Rate;p.SetRate((float)rate);break;
             case "device": device=c.Device;p.SetOutputDevice(device??"");break;
-            case "fullscreen": Fullscreen();break;
-            case "monitor": if(c.Position>=0 && c.Position<Forms.Screen.AllScreens.Length) video.Bounds=Forms.Screen.AllScreens[c.Position].WorkingArea;break;
+            case "bling": bling=c.Bling;video?.SetBling(bling);break;
+            case "fullscreen": video?.Fullscreen();break;
+            case "monitor": if(c.Position>=0 && c.Position<Forms.Screen.AllScreens.Length)video?.MoveTo(Forms.Screen.AllScreens[c.Position]);break;
             case "size": p.Scale=(float)c.Position;break;
             case "audio": p.SetAudioTrack((int)c.Position);break;
             case "subtitle":p.SetSpu((int)c.Position);break;
@@ -113,7 +134,7 @@ sealed class Decoder : IDisposable
         var state=p.State;
         if(state==VLCState.Error) {Fail("Unsupported or damaged recording.");return;}
         if(state==VLCState.Ended || (ready && state==VLCState.Stopped))
-        {CloseTrack();Send(new(generation,"ended"));return;}
+        {ReleaseMedia();Send(new(generation,"ended"));return;}
         if(state==VLCState.Playing && !ready)
         {
             ready=true;
@@ -122,12 +143,26 @@ sealed class Decoder : IDisposable
             if(rate!=1) p.SetRate((float)rate);
         }
         if(!ready && tick>100){Fail("Timed out opening media.");return;}
-        if(p.VoutCount>0 && !video.Visible) video.Show();
+        if(!hasPicture)
+        {
+            if(p.VoutCount>0)
+            {
+                ShowVideo();
+                hasPicture=true;
+            }
+            // Playing can precede the first video frame. Only dismiss a
+            // retained window once the new input reports audio alone.
+            else if(VideoVisible && ready && p.AudioTrackCount>0 && p.VideoTrackCount==0)
+                video?.Dismiss();
+        }
+        if(video is {IsVisible:true} && state is VLCState.Playing or VLCState.Paused)
+            video.ShowPlayback(state==VLCState.Playing);
         if(ready)probe?.Frame(p);
         bool tracks=tick++%12==0;
         if(state==VLCState.Paused && !tracks && tick>1 && last==state)return;
         last=state;
-        Send(new(generation,state.ToString().ToLowerInvariant(),Math.Max(0,p.Time),Math.Max(0,p.Length),video.Visible,p.IsSeekable,
+        long duration=Math.Max(0,p.Length);
+        Send(new(generation,state.ToString().ToLowerInvariant(),PlaybackClock.Bound(p.Time,duration),duration,hasPicture,p.IsSeekable,
             tracks?p.AudioTrackDescription.Select(x=>new Choice(x.Id,x.Name)).ToArray():null,
             tracks?p.SpuDescription.Select(x=>new Choice(x.Id,x.Name)).ToArray():null));
     }
@@ -142,9 +177,9 @@ sealed class Decoder : IDisposable
                 while(await Console.In.ReadLineAsync() is {Length:<65536} line)
                 {
                     var command=JsonSerializer.Deserialize<EngineCommand>(line)!;
-                    video.BeginInvoke((Action)(()=>{try{Command(command);} catch{Fail("Cannot read this file or device.");}}));
+                    surface.BeginInvoke((Action)(()=>{try{Command(command);} catch{Fail("Cannot read this file or device.");}}));
                 }
-            }finally{video.BeginInvoke((Action)Forms.Application.ExitThread);}
+            }finally{surface.BeginInvoke((Action)Forms.Application.ExitThread);}
         });
         Forms.Application.Run();
     }
@@ -156,5 +191,5 @@ sealed class Decoder : IDisposable
             return 0;
         }catch(Exception e){Console.Error.WriteLine(e);return 1;}
     }
-    public void Dispose(){ exit=true;CloseTrack();video.Dispose();vlc.Dispose(); }
+    public void Dispose(){ exit=true;CloseTrack();video?.Close();surface.Dispose();vlc.Dispose(); }
 }

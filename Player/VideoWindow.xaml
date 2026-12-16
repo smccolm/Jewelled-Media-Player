@@ -1,0 +1,59 @@
+<Window x:Class="Emerald.VideoWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:e="clr-namespace:Emerald"
+ xmlns:wfi="clr-namespace:System.Windows.Forms.Integration;assembly=WindowsFormsIntegration"
+ Width="824" Height="518" MinWidth="352" MinHeight="195" WindowStartupLocation="CenterScreen"
+ WindowStyle="None" Background="Black" UseLayoutRounding="True" AutomationProperties.AutomationId="VideoWindow"
+ FontFamily="Segoe UI Variable Text, Segoe UI" TextOptions.TextFormattingMode="Display" PreviewKeyDown="VideoKey">
+ <Window.Resources>
+  <ResourceDictionary>
+   <ResourceDictionary.MergedDictionaries>
+    <ResourceDictionary Source="/Emerald;component/Skin.xaml"/>
+   </ResourceDictionary.MergedDictionaries>
+   <Style x:Key="CaptionKey" TargetType="e:JewelButton" BasedOn="{StaticResource {x:Type e:JewelButton}}">
+    <Setter Property="Width" Value="34"/>
+    <Setter Property="Height" Value="30"/>
+    <Setter Property="Padding" Value="6"/>
+    <Setter Property="Margin" Value="2,0"/>
+    <Setter Property="WindowChrome.IsHitTestVisibleInChrome" Value="True"/>
+   </Style>
+  </ResourceDictionary>
+ </Window.Resources>
+ <WindowChrome.WindowChrome>
+  <WindowChrome CaptionHeight="43" ResizeBorderThickness="7" GlassFrameThickness="0" CornerRadius="8" UseAeroCaptionButtons="False"/>
+ </WindowChrome.WindowChrome>
+ <Grid x:Name="Frame">
+  <Grid x:Name="Trim">
+   <e:Crystal Kind="Frame"/>
+   <e:VideoInlay/>
+   <Grid Height="50" VerticalAlignment="Top">
+    <e:Crystal Kind="Header"/>
+    <Grid Margin="11,0">
+     <Grid.ColumnDefinitions>
+      <ColumnDefinition Width="42"/><ColumnDefinition Width="Auto" MaxWidth="210"/>
+      <ColumnDefinition/><ColumnDefinition Width="Auto"/>
+     </Grid.ColumnDefinitions>
+     <e:JewelButton Height="40" Width="40" x:Name="Emblem" Gem="Play" Mark="play" Padding="10"
+                    WindowChrome.IsHitTestVisibleInChrome="True" Click="PlayClick" ToolTip="Play" AutomationProperties.Name="Play"/>
+     <TextBlock x:Name="Caption" Grid.Column="1" Margin="8,0,0,1" VerticalAlignment="Center" FontSize="18"
+                FontWeight="SemiBold" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource Text}"/>
+     <Grid Grid.Column="2" Margin="14,0">
+      <e:VideoInlay Crown="True"/>
+      <e:JewelLight x:Name="CrownLight" Width="36" Height="24"/>
+     </Grid>
+     <StackPanel Grid.Column="3" Orientation="Horizontal">
+      <e:JewelButton Style="{StaticResource CaptionKey}" x:Name="Expand" Mark="fullscreen" Margin="2,0,11,0"
+                     ToolTip="Fullscreen (F11)" AutomationProperties.Name="Fullscreen" Click="ExpandClick"/>
+      <e:JewelButton Style="{StaticResource CaptionKey}" x:Name="Minimize" Mark="min"
+                     ToolTip="Minimize" AutomationProperties.Name="Minimize" Click="MinimizeClick"/>
+      <e:JewelButton Style="{StaticResource CaptionKey}" x:Name="Maximize" Mark="max"
+                     ToolTip="Maximize" AutomationProperties.Name="Maximize" Click="MaximizeClick"/>
+      <e:JewelButton Style="{StaticResource CaptionKey}" x:Name="Quit" Mark="close"
+                     ToolTip="Close video" AutomationProperties.Name="Close video" Click="CloseClick"/>
+     </StackPanel>
+    </Grid>
+   </Grid>
+  </Grid>
+  <!-- VLC keeps a rectangular native surface, separate from the WPF bevels. -->
+  <wfi:WindowsFormsHost x:Name="Picture" Background="Black" Margin="12,52,12,16" Focusable="False"/>
+ </Grid>
+</Window>

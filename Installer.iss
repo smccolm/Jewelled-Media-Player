@@ -1,5 +1,5 @@
 #ifndef PlayerVersion
-  #define PlayerVersion "0.1.8"
+  #define PlayerVersion "0.1.20"
 #endif
 [Setup]
 AppId={{B6E87413-C408-492E-AB27-1E184FAA8D46}

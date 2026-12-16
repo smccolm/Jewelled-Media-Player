@@ -21,6 +21,17 @@ public static class JewelSampling {
       if(Math.Abs(a[i+1]-b[i+1])>18 || Math.Abs(a[i+2]-b[i+2])>18)count++;
    return count;
  }
+ public static int PlayDifference(byte[] a,byte[] b,int width,int x,int y,int radius){
+   int count=0;
+   for(int row=y-radius;row<=y+radius;row++)
+    for(int col=x-radius;col<=x+radius;col++){
+     int distance=(col-x)*(col-x)+(row-y)*(row-y);
+     if(distance<radius*radius*.40 || distance>radius*radius)continue;
+     int i=4*(row*width+col);
+     if(Math.Abs(a[i+1]-b[i+1])>18 || Math.Abs(a[i+2]-b[i+2])>18)count++;
+    }
+   return count;
+ }
 }
 '@
 }
@@ -42,10 +53,10 @@ try{
  $bounds=$window.Current.BoundingRectangle
  $x=[int]($bounds.Left+$bounds.Width/2)
  $y=[int]($bounds.Top+$bounds.Height/2)
+ $condition=[System.Windows.Automation.PropertyCondition]::new([System.Windows.Automation.AutomationElement]::AutomationIdProperty,'playback.toggle')
+ $play=$window.FindFirst([System.Windows.Automation.TreeScope]::Descendants,$condition)
  if($InFront -and ![JewelSampling]::IsExposed($handle,$x,$y)){
   if($window.Current.ProcessId -ne $app.Id){throw 'Unexpected test window'}
-  $condition=[System.Windows.Automation.PropertyCondition]::new([System.Windows.Automation.AutomationElement]::AutomationIdProperty,'playback.toggle')
-  $play=$window.FindFirst([System.Windows.Automation.TreeScope]::Descendants,$condition)
   $play.SetFocus()
   Start-Sleep -Milliseconds 1050
   $bounds=$window.Current.BoundingRectangle
@@ -53,6 +64,11 @@ try{
   $y=[int]($bounds.Top+$bounds.Height/2)
  }
  if(![JewelSampling]::IsExposed($handle,$x,$y)){throw 'Test window is covered or the desktop is unavailable for lighting tests'}
+ $button=$play.Current.BoundingRectangle
+ $px=[int]($button.Left+$button.Width/2)
+ $py=[int]($button.Top+$button.Height/2)
+ if(![JewelSampling]::IsExposed($handle,$px,$py)){throw 'Play button is covered'}
+ $radius=[int]($button.Width*.49)
  Write-Output 'Test window exposed'
  $bitmap=[System.Drawing.Bitmap]::new([int]$bounds.Width,[int]$bounds.Height)
  $rect=[System.Drawing.Rectangle]::new(0,0,$bitmap.Width,$bitmap.Height)
@@ -76,10 +92,11 @@ try{
  $peaks=@()
  $peak=0
  $start=0
- while($clock.Elapsed.TotalSeconds -lt 30 -and $peaks.Count -lt 2){
-  Start-Sleep -Milliseconds 100
+ $secondary=0
+ while($clock.Elapsed.TotalSeconds -lt 35 -and $peaks.Count -lt 2){
+  Start-Sleep -Milliseconds 65
   Read-TestFrame
-  $diff=[JewelSampling]::Difference($baseline,$pixels)
+  $diff=[JewelSampling]::PlayDifference($baseline,$pixels,$bitmap.Width,($px-$bounds.Left),($py-$bounds.Top),$radius)
   if($diff -ge 4){
    if(!$peak){$start=$clock.ElapsedMilliseconds}
    if($diff -gt $peak){
@@ -89,9 +106,15 @@ try{
   }elseif($peak){
    $peaks+=@{startMs=$start;durationMs=$clock.ElapsedMilliseconds-$start;maxChangedPixels=$peak}
    $peak=0
+  }elseif($peaks.Count -eq 1){
+   $secondary=[Math]::Max($secondary,[JewelSampling]::Difference($baseline,$pixels))
   }
  }
- if($peaks.Count -ne 2 -or $peaks[1].startMs-$peaks[0].startMs -lt 6000){throw 'Expected two distinct idle glints and a quiet interval'}
+ if($peaks.Count -ne 2){throw 'Expected two idle sparkles around the Play rim'}
+ $interval=$peaks[1].startMs-$peaks[0].startMs
+ # Allow for sample cadence and dispatcher latency.
+ if($interval -lt 6750 -or $interval -gt 16250){throw "Unexpected Play interval of $interval ms"}
+ if($secondary -lt 4){throw 'No secondary button sparkled between Play pulses'}
  $state=(& $cli state get --json --test-profile | ConvertFrom-Json).result
  if(!$state.bling -or $state.reducedMotion){throw 'Expected lighting on'}
  $id=[Guid]::NewGuid().ToString('N')
@@ -106,7 +129,7 @@ try{
   Read-TestFrame
   if([JewelSampling]::Difference($baseline,$pixels) -ge 4){throw 'Unexpected movement with effects off'}
  }
- @{idle=$peaks;quietWithEffectsOffMs=$clock.ElapsedMilliseconds} | ConvertTo-Json -Depth 5 | Set-Content artifacts/results/ambient.json
+ @{idle=$peaks;playIntervalMs=$interval;secondaryPixels=$secondary;quietWithEffectsOffMs=$clock.ElapsedMilliseconds} | ConvertTo-Json -Depth 5 | Set-Content artifacts/results/ambient.json
  Get-Content artifacts/results/ambient.json
 }finally{
  if($bitmap){$bitmap.Dispose()}

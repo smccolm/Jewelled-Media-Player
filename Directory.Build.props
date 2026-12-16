@@ -7,7 +7,7 @@
    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
    <RestorePackagesPath>$(MSBuildThisFileDirectory).packages</RestorePackagesPath>
-   <Version>0.1.8</Version>
+   <Version>0.1.20</Version>
    <Company>Jewelled</Company>
  </PropertyGroup>
 </Project>

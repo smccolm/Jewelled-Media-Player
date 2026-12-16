@@ -6,7 +6,7 @@ using System.Text.Json.Nodes;
 
 bool test=args.Contains("--test-profile");
 var options=new McpServerOptions{
-    ServerInfo=new(){Name="Emerald",Version="0.1.8"},
+    ServerInfo=new(){Name="Emerald",Version="0.1.20"},
     Capabilities=new(){Tools=new()},
     Handlers=new(){
         ListToolsHandler=(_,_)=>ValueTask.FromResult(new ListToolsResult{

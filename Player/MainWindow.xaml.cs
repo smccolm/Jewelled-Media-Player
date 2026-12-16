@@ -59,14 +59,16 @@ public partial class MainWindow : Window
         engine=new(Dispatcher,Observe);
         Title=Program.Name;
         InitializeComponent();
+        Play.SparkPartner=StopButton;
+        StopButton.SparkPartner=Play;
         glintTimer.Tick+=AmbientTick;
         LengthColumn.MinWidth=Layout.MinLengthWidth;
         LengthColumn.MaxWidth=Layout.MaxLengthWidth;
         ApplyLengthWidth();
         if(SystemParameters.HighContrast){Resources["Text"]=SystemColors.WindowTextBrush;Resources["Surface"]=SystemColors.WindowBrush;}
         if(s.Current!=null)state="paused";
-        if(!s.Recall)s.Position=0;
         length=s.Current?.Length??0;
+        s.Position=s.Recall && s.CurrentId!=null ? PlaybackClock.Bound(s.Position,length) : 0;
         foreach(var b in Children<JewelButton>(Root))
         {
             jewels.Add(b);
@@ -344,8 +346,8 @@ public partial class MainWindow : Window
     {
         if(scrubbing)return;
         long total=Math.Max(0,length);
-        Clock.Text=Format.Clock(s.Position)+" / "+Format.Clock(total);
-        updating=true;Seek.Maximum=Math.Max(1,total);Seek.Value=s.Position;updating=false;
+        Clock.Text=Format.Clock(s.Position)+" / "+Format.Clock(total==0 && s.CurrentId!=null?-1:total);
+        updating=true;Seek.Maximum=Math.Max(1,total);Seek.Value=total>0?s.Position:0;updating=false;
         Seek.IsEnabled=total>0;
     }
     void StartSeek(object sender,MouseButtonEventArgs e)
@@ -356,7 +358,7 @@ public partial class MainWindow : Window
     {
         if(!scrubbing)return;
         Seek.Value=Math.Clamp(e.GetPosition(Seek).X/Seek.ActualWidth,0,1)*Seek.Maximum;
-        Clock.Text=Format.Clock((long)Seek.Value)+" / "+Format.Clock(length);
+        Clock.Text=Format.Clock(PlaybackClock.Bound((long)Seek.Value,length))+" / "+Format.Clock(length);
     }
     void FinishSeek(object sender,MouseButtonEventArgs e)
     {
@@ -388,7 +390,8 @@ public partial class MainWindow : Window
     {
         if(s.Current is not {} track)throw new Rule("empty_queue");
         state="opening";notice=null;loadedTrack=true;length=track.Length;video=false;audio=[];subtitles=[];
-        engine.Send(new("open",++generation,track.Path,s.Position,s.Muted?0:s.Volume,s.Rate,s.Device));
+        s.Position=PlaybackClock.Bound(s.Position,length);
+        engine.Send(new("open",++generation,track.Path,s.Position,s.Muted?0:s.Volume,s.Rate,s.Device,s.Bling && !s.ReducedMotion));
         UpdateDeck();
     }
     void Stop()
@@ -404,7 +407,7 @@ public partial class MainWindow : Window
         if(o.State=="warning"){Status(o.Error!,true);return;}
         if(o.State=="ended")
         {
-            loadedTrack=false;
+            // Stop must still notify the worker when there is no next track.
             if(s.Advance(automatic:true))OpenCurrent();
             else{Stop();state="ended";}
             Checkpoint();return;
@@ -416,7 +419,9 @@ public partial class MainWindow : Window
         }
         bool change=state!=o.State;state=o.State;
         if(o.Length>0)length=o.Length;
-        s.Position=o.Position;video=o.Video;
+        // When the worker has no length yet, the library or a previous
+        // observation can still supply one. Keep checkpoints and clients in sync.
+        s.Position=PlaybackClock.Bound(o.Position,length);video=o.Video;
         if(o.Audio!=null)audio=o.Audio;if(o.Subtitles!=null)subtitles=o.Subtitles;
         if(change){UpdateDeck();if(state=="paused")Checkpoint();}
         else UpdateTime();

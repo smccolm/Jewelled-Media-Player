@@ -1,8 +1,98 @@
-# Jewelled Media Player 0.1.8 evaluation report
+# Jewelled Media Player evaluation report
+
+## Fullscreen between videos in 0.1.20
+
+Tested December 16, 2026. On 0.1.19 the [playback test](../Tests/VideoPlayback.ps1) caught the window leaving fullscreen when the MP4 ended, before the MKV opened. With separate media and window lifetimes, the same window stayed visible at 1920 × 1080 at both checkpoints. Exiting fullscreen restored the original bounds. Stop cleared fullscreen, and switching from WebM to FLAC hid the video window.
+
+An isolated two-item queue fed the decoder’s observations to the main window. It automatically opened the MKV after the MP4, kept the original window fullscreen and issued Stop after the MKV ended. The window closed. Esc restored the previous size in the [window checks](../Tests/VideoWindow.ps1). All 44 unit tests, four layouts and 67 requests per client passed. Both the portable copy and extracted installer matched all 740 files in the inventory.
+
+## Emerald video window in 0.1.19
+
+Tested December 16, 2026. The [window checks](../Tests/VideoWindow.ps1) rendered the frame at 352 × 195, 824 × 518 and 1184 × 720. They verified resize and title-bar hit tests, the caption buttons, the Bling switch and the native video handle across layout changes. Fullscreen filled the 1920 × 1080 display. Maximizing originally put seven pixels of trim beyond each edge. Accounting for the Windows resize border brought all four edges inside the work area. The window restored its previous size after fullscreen from both normal and maximized states.
+
+The [playback test](../Tests/VideoPlayback.ps1) paused and resumed a generated MP4 with the round emerald, closed the video, then opened it again in the same worker. A window entirely outside the desktop gave a black frame around the decoded image in the first Windows capture. Positioning the paused fixture behind the other windows without activating it captured the frame and the native picture together. MP4, MKV and WebM each produced two distinct frame hashes and a 480 Hz tone.
+
+All 44 unit tests, the playlist drop checks and the four main layouts passed. The CLI and MCP clients each passed 67 requests. The portable build and the extracted installer each matched all 740 files in the inventory.
+
+## Playlist drops in 0.1.18
+
+Tested December 16, 2026. In 0.1.17, dropping a FLAC over the first row of a two-song playlist in an offscreen window put it in the empty queue. The same test in 0.1.18 put the FLAC third in the playlist and left the queue empty. The player now reads the position from the [WPF drag event](https://github.com/dotnet/wpf/blob/main/src/Microsoft.DotNet.Wpf/src/PresentationCore/System/Windows/DragDrop.cs) and reports the [copy effect](https://learn.microsoft.com/en-us/dotnet/desktop/wpf/advanced/drag-and-drop-overview#drag-and-drop-effects) for additions.
+
+The [drop test](../Tests/PlaylistDrop.ps1) sent file and row data through WPF’s drop target. It covered the first row, blank space, column header, playlist names, an empty playlist, switching playlists during a scan, undo and reordering. It simulated Windows drag events without moving a physical mouse. Both automation clients passed 67 requests, including appending during playback and restoring the draft after restart.
+
+All 44 unit tests and the four layout checks passed. The extracted installer matched the 740-file inventory.
+
+## Sparkle placement in 0.1.17
+
+Play and Stop each choose a new position around the gem for every idle sparkle. Each button remembers its own two most recent positions and keeps the next star at least 45° away from both. The WPF checks covered 32 placements per button and the handoff when hovering either button. The README shows the supplied Echoes Fade VI screenshot at its original 1034 × 816 resolution.
+
+An offscreen run simulated exposed controls and recorded five Play flashes and two Stop flashes. Each star stayed in place through its fade. None of the 3,381 samples showed both stars at once.
+
+All 43 tests passed. The taskbar copy and the published player rendered identical images for all four layouts. The portable folder and extracted installer matched the 740-file inventory. The CLI and MCP checks each passed 64 requests.
+
+## Stop sparkle timing in 0.1.16
+
+Stop now sparkles every 20–40 seconds while idle. Play or Pause keeps its 7–16 second interval. The scheduler left at least 1.5 seconds between starts across 100,000 simulated events. The player also passed checks for hovering either button while the other sparkles, including input arriving before the next frame.
+
+An offscreen run of the taskbar build simulated exposed controls and sampled the actual animation clocks. Stop first sparkled at 23.28 seconds and again 33.21 seconds later. Play sparkled five times. None of the 3,623 samples showed both stars at once.
+
+All 43 tests passed. The four layouts matched between the taskbar and versioned builds. Both the portable folder and extracted installer matched the 740-file inventory. The CLI and MCP checks each passed 64 requests.
+
+## Starburst Play and Pause in 0.1.15
+
+The Starburst #58 cut retains 80 triangular upper faces and adds a second tier underneath, bringing the pavilion to 64 faces. A capture from the executable targeted by the taskbar shortcut showed 6,290 changed pixels compared with 0.1.14, all inside Play. The embedded stone and moving light map matched the selected preview byte for byte. Both Stop assets stayed unchanged.
+
+All 42 tests passed. The four layouts and lighting checks passed. Both the portable player and installer extraction matched the 740-file inventory. The CLI and MCP checks each passed 64 requests.
+
+## Ray-traced gems in 0.1.14
+
+Play has 80 triangular crown faces. Stop retains the selected square-centered cut. The [geometry and optics tool](../Tools/GemCuts) reproduced all four embedded images byte for byte on the build machine. A compact player comparison found 9,839 changed pixels, all inside the two stones.
+
+The measurements below use the same exposed ring from 58.55% to 96.8% of each stone’s radius, excluding the symbols and metal. RGB values are mean sRGB channel codes on a 0–255 scale. Y is the mean linear relative luminance.
+
+| Normal-size render | R | G | B | Y |
+| --- | ---: | ---: | ---: | ---: |
+| Reference D | 6.36 | 110.32 | 51.52 | 0.13779 |
+| Play | 7.36 | 111.19 | 52.60 | 0.13564 |
+| Stop | 6.37 | 111.20 | 51.69 | 0.13329 |
+
+All 42 tests passed. The visual checks covered the four panel layouts, reflections, idle timing and reduced motion. The extracted installer and the portable player each matched the 740-file inventory. The CLI and MCP checks each passed 64 requests.
+
+## Stop button in 0.1.13
+
+Stop uses Play’s emerald palette on 80 triangular faces. The static stone and hover reflection share the same geometry. The compact player comparison against 0.1.12 found 3,503 changed pixels, all inside Stop.
+
+At 64 pixels, the average color of the stone was within two levels of the Play cut on each RGB channel. The sample covered a ring from 15 to 24.8 pixels from the button center to exclude the silver square and rim. The mean absolute difference in green between pixels two positions apart rose from 25.7 for the Play cut to 32.8 for the new cut. This measures local contrast in the render.
+
+## Stop button in 0.1.12
+
+Stop has a polished silver rim and small triangular emerald facets around its silver square. The hover reflection uses the same triangles as the stone. In the compact player, all 5,270 pixels that changed from 0.1.11 were inside Stop.
+
+All 37 unit tests passed. The four layouts retained their transparent edges, and the lighting checks covered idle sparkles, reduced motion and disabling effects. The portable player and the extracted installer each matched the 740-file inventory.
+
+## Stop facets and idle sparkles in 0.1.11
+
+Stop has a stepped octagonal cut around the square glyph. Its hover reflection follows those faces. Play and Pause share a single lower-right sparkle every 7–16 seconds. One timer schedules button sparkles and the existing highlights on the frame and sliders.
+
+An unobscured portable player showed two Play sparkles 15.245 seconds apart and a smaller glint between them. The window stayed still for 17 seconds with effects disabled. Offscreen checks exercised all 12 other enabled buttons in the sample layout, including controls without gemstone surrounds, plus cancellation on reduced motion and minimization.
+
+## Playback clock in 0.1.10
+
+A local MP3 with a duration of 460,224 ms reproduced an elapsed time of 462,953 ms after seeking near the end. Repeating the same seek with this build held the clock at 7:40 while the remaining audio finished. The decoder still signals the end of the track. The clock cannot trigger a skip.
+
+All 37 unit tests passed. The offscreen player checked the elapsed counter, seek bar, backward seeking, a missing duration update and the transition to the next track. A temporary profile with an out-of-range saved position restored and saved the corrected value. Both automation clients completed their 64-request tests. Installer extraction and the portable player matched the 740-file inventory.
+
+## Taskbar icon in 0.1.9
+
+The Windows icon uses the silver play triangle from the deck. The embedded 16, 24, 32, 48, 64, 128 and 256 pixel images matched the source icon pixel for pixel. Windows returned the play glyph for both the pinned shortcut and the running test window at 16 and 32 pixels.
+
+All 30 unit tests and the offscreen visual checks passed. Installer extraction verified 740 files. Portable publishing now accepts the Git revision suffix in the executable version. The playback engine is unchanged.
+
+## 0.1.8 evaluation
 
 Tested December 13, 2026 on Windows x64 build 26300. No clean-machine, baseline laptop or dedicated audio endpoint was available. The build is unsigned. Keep it for private evaluation.
 
-## Local build results
+### Local build results for 0.1.8
 
 The [build and verification steps](Guide.md#build-and-verification) produce local outputs in `artifacts/`. The figures and hashes below refer to the evaluated build. Generated media, binaries, images and raw logs stay outside Git.
 

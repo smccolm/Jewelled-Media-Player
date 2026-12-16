@@ -1,5 +1,5 @@
 $ErrorActionPreference='Stop'
-$setup=(Resolve-Path '.\artifacts\Jewelled-Setup-0.1.8-x64.exe').Path
+$setup=(Resolve-Path '.\artifacts\Jewelled-Setup-0.1.20-x64.exe').Path
 $folder=(New-Item -ItemType Directory "artifacts/results/extract-$([guid]::NewGuid().ToString('N').Substring(0,8))").FullName
 $process=Start-Process -FilePath $setup -ArgumentList ('/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /NOICONS /ExtractOnly=1 /DIR="'+$folder+'"') -WindowStyle Hidden -PassThru -Wait
 if($process.ExitCode){throw "Setup failed $($process.ExitCode)"}

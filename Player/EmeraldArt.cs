@@ -7,11 +7,12 @@ namespace Emerald;
 // Optical surfaces are drawn at their final DIP bounds. Edges do not stretch with the centre.
 public sealed class Crystal : Decorator
 {
+    public Crystal()=>RenderOptions.SetBitmapScalingMode(this,BitmapScalingMode.HighQuality);
     public static readonly DependencyProperty KindProperty=DependencyProperty.Register(nameof(Kind),typeof(string),typeof(Crystal),new FrameworkPropertyMetadata("Well",FrameworkPropertyMetadataOptions.AffectsRender));
     public string Kind {get=>(string)GetValue(KindProperty);set=>SetValue(KindProperty,value);}
     static Color C(string s)=>(Color)ColorConverter.ConvertFromString("#"+s);
-    static Brush Solid(string s)=>new SolidColorBrush(C(s));
-    static LinearGradientBrush G(string colors,bool horizontal=false)
+    internal static Brush Solid(string s)=>new SolidColorBrush(C(s));
+    internal static LinearGradientBrush G(string colors,bool horizontal=false)
     {
         var b=new LinearGradientBrush{StartPoint=new(0,0),EndPoint=horizontal?new(1,0):new(0,1)};
         var stops=colors.Split(' ');
@@ -37,8 +38,8 @@ public sealed class Crystal : Decorator
         k=Math.Clamp(k,0,Math.Max(0,Math.Min(w,h)/2-d));
         return Poly(new(d+k,d),new(w-d-k,d),new(w-d,d+k),new(w-d,h-d-k),new(w-d-k,h-d),new(d+k,h-d),new(d,h-d-k),new(d,d+k));
     }
-    const string Silver="FFFFFF A8C1AE 25312D/.4 111C16/.52 8CA192 F9FFF7";
-    const string Rim="EDFEEF 57FDBC/.06 0B5134/.18 06271E/.42 026239/.82 1CFCA4/.96 B2FFDE";
+    internal const string Silver="FFFFFF A8C1AE 25312D/.4 111C16/.52 8CA192 F9FFF7";
+    internal const string Rim="EDFEEF 57FDBC/.06 0B5134/.18 06271E/.42 026239/.82 1CFCA4/.96 B2FFDE";
     const string Flare="003EF4A6 651CFFA4/.1 F2ECFFF3/.21 200AF290/.35 1D06F88B/.62 BDE9FFF8/.73 0613FF82/.94 7F3BE48E";
     protected override void OnRender(DrawingContext d)
     {
@@ -117,14 +118,27 @@ public sealed class Crystal : Decorator
         double r=Math.Min(w,h)/2-1.5;
         void Circle(Brush b,double size)=>d.DrawEllipse(b,null,c,r*size,r*size);
         d.DrawEllipse(Solid("89000000"),null,new(c.X,c.Y+2),r+1,r+1);
-        Circle(G(Silver),1); Circle(Solid("15261B"),.978); Circle(G("FFFFFF BFC9BE 657668 101511 4C5A4A FFFFFA"),.955);
-        Circle(Solid("0A0F0D"),.903); Circle(G("F8FFF9 448553 0D1F14 C7FFDB"),.863);
-        Circle(G("00532A 001A0D 004623"),.84);
-        if(play)Facets(d,c.X,c.Y,r*.84,16);
-        else Circle(Shine("6A6DE8A6",.37,.11,.53,.48),.82);
-        Circle(Shine("51FFFFFF",.3,.02,.48,.26),.81);
-        Circle(Shine("3900FF70",.53,1,.48,.23),.82);
+        if(play)
+        {
+            Circle(G(Silver),1); Circle(Solid("15261B"),.978); Circle(G("FFFFFF BFC9BE 657668 101511 4C5A4A FFFFFA"),.955);
+            Circle(Solid("0A0F0D"),.903); Circle(G("F8FFF9 448553 0D1F14 C7FFDB"),.863);
+        }
+        else
+        {
+            // A curved silver bezel catches light at the top and bottom.
+            Circle(new RadialGradientBrush {GradientStops={
+                new(C("005326"),.825), new(C("9BFFCC"),.844), new(C("00552C"),.855),
+                new(C("052216"),.869), new(C("24392A"),.883), new(C("F9FFF7"),.898),
+                new(C("FFFFFF"),.932), new(C("79857C"),.974), new(C("FBFFF5"),.992),
+                new(C("758778"),1)
+            }},1);
+            Circle(G("00081911 30081911/.2 E6081911/.53 50081911/.82 05081911"),1);
+        }
+        Circle(GemSurface.For(play).Stone,.84);
     }
+
+    // The small slider thumb still uses its seven-sector vector cut.
+    static readonly string[] EmeraldPalette=["079246","002A14","005C2A","01C356","006129","003716","00A54C","029F39","014C1D","013D1F","00923C","003412","006823","00F379","007435","004724"];
     internal static Point FacetPoint(double x,double y,double r,int n,int i,int ring)
     {
         double a=Math.Tau*(i+(ring==1?.48:ring==2?.18:0))/n;
@@ -133,7 +147,7 @@ public sealed class Crystal : Decorator
     }
     static void Facets(DrawingContext d,double x,double y,double r,int n)
     {
-        string[] colors=["079246","002A14","005C2A","01C356","006129","003716","00A54C","029F39","014C1D","013D1F","00923C","003412","006823","00F379","007435","004724"];
+        var colors=EmeraldPalette;
         Point Pt(int i,int ring)=>FacetPoint(x,y,r,n,i,ring);
         for(int i=0;i<n;i++)
         {
@@ -177,6 +191,8 @@ public sealed class Glyph : FrameworkElement
             "left"=>"M17,3 L14,1 3,12 14,23 17,21 8,12 Z",
             "close"=>"M3,5 L5,3 12,10 19,3 21,5 14,12 21,19 19,21 12,14 5,21 3,19 10,12 Z",
             "max"=>"F0 M3,3 H21 V21 H3 Z M6,6 H18 V18 H6 Z",
+            "restore"=>"F0 M7,2 H22 V17 H19 V5 H7 Z M2,7 H17 V22 H2 Z M5,10 H14 V19 H5 Z",
+            "fullscreen"=>"M2,2 H10 V5 H5 V10 H2 Z M14,2 H22 V10 H19 V5 H14 Z M2,14 H5 V19 H10 V22 H2 Z M19,14 H22 V22 H14 V19 H19 Z",
             "min"=>"M2,17 H22 V20 H2 Z",
             "bars"=>"M1,16 H4 V22 H1 Z M7,11 H10 V22 H7 Z M13,8 H16 V22 H13 Z M19,3 H22 V22 H19 Z",
             "menu"=>"M2,4 H22 V7 H2 Z M2,11 H22 V14 H2 Z M2,18 H22 V21 H2 Z",

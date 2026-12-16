@@ -75,7 +75,7 @@ public partial class MainWindow
         Item(settings,"Back up library",async()=>{try{if(store!=null)await Task.Run(store.Backup);Status("Saved backup.db");}catch{Status("Backup failed",true);}});
         AccessOptions(menu);
         Item(menu,"Shortcuts",()=>Info("Keyboard shortcuts","Space    Play or pause\nCtrl+E / Q    Playlists / queue\nCtrl+O    Open files     Ctrl+Shift+O    Folder\nCtrl+N    New playlist     F2    Rename\nCtrl+S    Save queue     Ctrl+Shift+S    Save As\nCtrl+F    Search     Esc    Clear search or message\nCtrl+↑ / ↓    Move rows     Delete    Remove\nCtrl+Z / Y    Undo / redo\nCtrl+← / →    Previous / next\nCtrl+Alt+B    Toggle jewel effects\nF10    Menu     F11    Fullscreen video"));
-        Item(menu,"About and diagnostics",()=>Info(Program.Name+"   ·   0.1.8",$"Windows x64   ·   Emerald\nLibVLC 3.0.24   ·   .NET {Environment.Version}\nPlayback {state}   ·   Generation {generation}\nLibrary revision {s.Revision}\nRight-click lists for editing commands."));
+        Item(menu,"About and diagnostics",()=>Info(Program.Name+"   ·   0.1.20",$"Windows x64   ·   Emerald\nLibVLC 3.0.24   ·   .NET {Environment.Version}\nPlayback {state}   ·   Generation {generation}\nLibrary revision {s.Revision}\nRight-click lists for editing commands."));
         menu.IsOpen=true;
     }
     void ListOptions(ItemsControl menu)
@@ -84,7 +84,7 @@ public partial class MainWindow
         Item(menu,"New playlist     Ctrl+N",NewListAction);
         Item(menu,s.Editor?.Dirty==true?"Load draft and play":"Load and play",()=>Run("playlist.load"),has);
         if(s.Editor?.Dirty==true)Item(menu,"Load saved version",()=>Run("playlist.load",new(){["saved"]=true}));
-        Item(menu,"Add files…",()=>Pick(false,"editor"),has);Item(menu,"Add folder…",()=>Pick(true,"editor"),has);
+        Item(menu,"Add files…",()=>Pick(false,s.Editor),has);Item(menu,"Add folder…",()=>Pick(true,s.Editor),has);
         Item(menu,"Save Edits",()=>Run("playlist.save"),s.Editor?.Dirty==true);Item(menu,"Discard draft",()=>Run("playlist.revert"),s.Editor?.Dirty==true);
         Item(menu,"Rename     F2",()=>NewList(true),has);Item(menu,"Duplicate…",()=>Run("playlist.duplicate"),has);
         Item(menu,"Move up",()=>Run("playlist.up"),has);Item(menu,"Move down",()=>Run("playlist.down"),has);
@@ -117,7 +117,7 @@ public partial class MainWindow
             Item(menu,"Save queue     Ctrl+S",()=>Run("queue.save"),Save.IsEnabled);
             Item(menu,"Save queue as…",()=>Run("queue.saveAs"));
         }
-        else{Item(menu,"Add files…",()=>Pick(false,"editor"),s.Editor!=null);Item(menu,"Save Edits",()=>Run("playlist.save"),s.Editor?.Dirty==true);}
+        else{Item(menu,"Add files…",()=>Pick(false,s.Editor),s.Editor!=null);Item(menu,"Save Edits",()=>Run("playlist.save"),s.Editor?.Dirty==true);}
         Item(menu,"Export M3U8…",()=>Export(q));
         Edit("Commit A–Z order","sort");Edit("Undo     Ctrl+Z","undo");Edit("Redo     Ctrl+Y","redo");Edit("Clear","clear");
     }
@@ -138,7 +138,10 @@ public partial class MainWindow
         var rows=queue?s.Queue.Rows:s.Editor?.Rows??[];
         try{await Task.Run(()=>MediaFiles.Export(picker.FileName,rows));Status("Exported playlist");}catch(Exception ex){Error(ex);}
     }
-    record DragRows(ListBox Source,string[] Keys);
+    // A null source playlist identifies the queue, even when it was loaded
+    // from the same playlist that is currently open.
+    record DragRows(string? PlaylistId,string[] Keys);
+    const string RowFormat="Emerald.Rows";
     void SetupList(ListBox box)
     {
         box.PreviewMouseRightButtonDown+=(_,e)=>{if(Parent<ListBoxItem>(e.OriginalSource as DependencyObject) is {} item && !item.IsSelected)box.SelectedItem=item.DataContext;};
@@ -166,18 +169,9 @@ public partial class MainWindow
         box.PreviewMouseMove+=(_,e)=>{
             if(e.LeftButton!=MouseButtonState.Pressed || press is not {} down || (e.GetPosition(box)-down.At).Length<6)return;
             press=null;
-            if(box.SelectedItems.Count>0)DragDrop.DoDragDrop(box,new DataObject("Emerald.Rows",new DragRows(box,Ids(box))),DragDropEffects.Move|DragDropEffects.Copy);
-        };
-        box.DragOver+=(_,e)=>{
-            if(e.Data.GetData("Emerald.Rows") is not DragRows drag)return;
-            e.Effects=box==drag.Source?DragDropEffects.Move:DragDropEffects.Copy;e.Handled=true;
-        };
-        box.Drop+=(_,e)=>{
-            if(e.Data.GetData("Emerald.Rows") is not DragRows drag)return;
-            e.Handled=true;
-            var row=(Parent<ListBoxItem>(e.OriginalSource as DependencyObject)?.DataContext as Row);
-            Run(box==drag.Source?(box==Tracks?"queue.move":"editor.move"):(box==Tracks?"queue.append":"editor.append"),
-                new(){["occurrenceIds"]=JsonSerializer.SerializeToNode(drag.Keys),["beforeOccurrenceId"]=row?.Id});
+            if(box.SelectedItems.Count==0)return;
+            var rows=new DragRows(box==Tracks?null:s.SelectedId,Ids(box));
+            DragDrop.DoDragDrop(box,new DataObject(RowFormat,rows),DragDropEffects.Move|DragDropEffects.Copy);
         };
     }
 }

@@ -13,6 +13,7 @@
   <VlcWindowsArm64Enabled>false</VlcWindowsArm64Enabled>
  </PropertyGroup>
  <ItemGroup>
+  <Resource Include="Stones/*.png"/>
   <ProjectReference Include="../Core/Emerald.Core.csproj"/>
   <PackageReference Include="CommunityToolkit.Mvvm"/>
   <PackageReference Include="Microsoft.Data.Sqlite"/>

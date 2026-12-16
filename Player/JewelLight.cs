@@ -32,6 +32,10 @@ public sealed partial class JewelButton
     }
 
     bool Animate=>EffectsEnabled && IsVisible && IsEnabled;
+    internal JewelButton? SparkPartner {private get;set;}
+    internal bool Reflecting=>light?.Running==true;
+    internal bool TrySpark(Func<JewelLight,Point,bool> visible)=>
+        Animate && !IsPressed && SparkPartner?.Reflecting!=true && light?.TrySpark(Gem,visible)==true;
     void Settle()
     {
         light?.Stop();
@@ -41,7 +45,10 @@ public sealed partial class JewelButton
     }
     internal void CatchLight()
     {
-        if(Animate && Gem!="Plain")light?.Sweep(Gem);
+        if(!Animate || Gem=="Plain" || light==null)return;
+        // Direct input takes priority over a sparkle on the other stone.
+        SparkPartner?.light?.Stop();
+        light.Sweep(Gem);
     }
     protected override void OnMouseEnter(MouseEventArgs e)
     {
@@ -93,6 +100,10 @@ public sealed partial class JewelLight : FrameworkElement
         "Phase",typeof(double),typeof(JewelLight),new FrameworkPropertyMetadata(-1d,FrameworkPropertyMetadataOptions.AffectsRender));
     internal double Phase=>(double)GetValue(PhaseProperty);
     string cut="Key";
+    bool idleSpark;
+    Point sparkPoint;
+    Vector rimDirection,previousDirection;
+    double sparkRadius;
     static readonly Geometry star=Geometry.Parse("M -1,0 L -.16,-.10 0,-.84 .14,-.1 1,0 .14,.1 0,.84 -.16,.1 Z");
     static readonly RadialGradientBrush glow=new(Color.FromArgb(185,177,255,235),Color.FromArgb(0,28,255,166));
     static readonly LinearGradientBrush beam=MakeBeam();
@@ -113,16 +124,71 @@ public sealed partial class JewelLight : FrameworkElement
     }
     internal void Sweep(string kind)
     {
-        if(Phase>=0 && cut==kind)return;
+        // A real hover or press always takes over from an idle sparkle.
+        if(!idleSpark && Running && cut==kind)return;
+        idleSpark=false;
         cut=kind;
+        if(kind is "Play" or "Stop")
+        {
+            // The sweep visits opposite points. Keep both clear of the
+            // last flash, then remember both for the next idle sparkle.
+            rimDirection=NextRimDirection(-rimDirection);
+            previousDirection=-rimDirection;
+        }
         Start(kind=="Play"?740:kind=="Stop"?560:440);
     }
-    void Start(int milliseconds)=>BeginAnimation(PhaseProperty,
-        new DoubleAnimation(0,1,TimeSpan.FromMilliseconds(milliseconds)){FillBehavior=FillBehavior.Stop});
+    Vector NextRimDirection(Vector other)
+    {
+        // Exclude the 45° on either side of each remembered point. At
+        // least half the circumference is always available.
+        double limit=Math.Cos(Math.PI/4);
+        Vector direction;
+        do
+        {
+            double angle=Random.Shared.NextDouble()*Math.Tau;
+            direction=new(Math.Cos(angle),Math.Sin(angle));
+        }while(direction*rimDirection>limit || direction*other>limit);
+        return direction;
+    }
+    internal bool TrySpark(string kind,Func<JewelLight,Point,bool> visible)
+    {
+        double w=ActualWidth,h=ActualHeight;
+        if(!IsVisible || Running || Math.Min(w,h)<12)return false;
+        double r=(Math.Min(w,h)/2-1.5)*.84;
+        bool round=kind is "Play" or "Stop";
+        var direction=round?NextRimDirection(previousDirection):default;
+        var p=round?new Point(w/2,h/2)+direction*(r*.96):
+            kind=="Plain"?new Point(w*.72,h*.29):new Point(w-7,3.3);
+        if(!visible(this,p))return false;
+        previousDirection=rimDirection;
+        rimDirection=direction;
+        sparkPoint=p;
+        sparkRadius=round?r*.27:Math.Min(6.5,h*.2);
+        idleSpark=true;
+        Start(kind=="Play"?610:490);
+        return true;
+    }
+    // WPF does not advance Phase until the next frame. Reserve the light
+    // immediately so an idle tick in the same frame sees a new hover.
+    AnimationClock? current;
+    internal bool Running=>current!=null;
+    void Start(int milliseconds)
+    {
+        var animation=new DoubleAnimation(0,1,TimeSpan.FromMilliseconds(milliseconds)){FillBehavior=FillBehavior.Stop};
+        current=animation.CreateClock();
+        current.Completed+=OnLightCompleted;
+        ApplyAnimationClock(PhaseProperty,current);
+    }
+    void OnLightCompleted(object? sender,EventArgs e)
+    {
+        if(sender==current)current=null;
+    }
     internal void Stop()
     {
         nextResponse=0;
-        BeginAnimation(PhaseProperty,null);
+        idleSpark=false;
+        current=null;
+        ApplyAnimationClock(PhaseProperty,null);
     }
 
     static double Pulse(double t,double centre,double width)
@@ -151,35 +217,26 @@ public sealed partial class JewelLight : FrameworkElement
             return;
         }
         if(Math.Min(w,h)<12)return;
+        if(idleSpark)
+        {
+            Spark(dc,sparkPoint,sparkRadius,Pulse(t,.48,.48));
+            return;
+        }
         bool round=cut is "Play" or "Stop";
         Point c=new(w/2,h/2);
         double r=(Math.Min(w,h)/2-1.5)*.84;
-        double span=Math.Min(w*.68,h*.78);
-        double x=(w+span)*t-span/2;
-        dc.PushClip(round?new EllipseGeometry(c,r,r):Crystal.Cut(w,h,cut=="Selected"?1.25:3.4,4.5));
-        dc.DrawRectangle(beam,null,new Rect(x-span/2,0,span,h));
-        if(cut=="Play")
+        if(!round)
         {
-            // Use the same vertices as the underlying emerald. Adjacent facets
-            // catch different colours at slightly different angles of incidence.
-            Point Pt(int i,int ring)=>Crystal.FacetPoint(c.X,c.Y,r,16,i,ring);
-            for(int i=0;i<16;i++)
-            {
-                var p=Pt(i,1);
-                double hit=Pulse(x,p.X+(p.Y-c.Y)*.32+Math.Sin(5*i)*5,r*.52);
-                if(hit<=0)continue;
-                dc.PushOpacity(hit*(i%2==0?.44:.28));
-                dc.DrawGeometry(i%3==0?Brushes.Aquamarine:Brushes.MintCream,null,Crystal.Poly(Pt(i,0),Pt(i+1,0),p));
-                dc.DrawGeometry(Brushes.SpringGreen,null,Crystal.Poly(Pt(i,2),Pt(i+1,2),p));
-                dc.Pop();
-            }
+            double span=Math.Min(w*.68,h*.78);
+            double x=(w+span)*t-span/2;
+            dc.PushClip(Crystal.Cut(w,h,cut=="Selected"?1.25:3.4,4.5));
+            dc.DrawRectangle(beam,null,new Rect(x-span/2,0,span,h));
+            dc.Pop();
+            Spark(dc,new(w-7,3.3),Math.Min(6,h*.15),Pulse(t,.69,.22));
+            return;
         }
-        dc.Pop();
-        if(round)
-        {
-            Spark(dc,new(c.X-r*.707,c.Y-r*.707),r*.31,Pulse(t,.29,.18));
-            Spark(dc,new(c.X+r*.97,c.Y+r*.40),r*.21,Pulse(t,.77,.14));
-        }
-        else Spark(dc,new(w-7,3.3),Math.Min(6,h*.15),Pulse(t,.69,.22));
+        GemSurface.For(cut=="Play").Illuminate(dc,c,r,t);
+        Spark(dc,c+previousDirection*(r*.91),r*.31,Pulse(t,.29,.18));
+        Spark(dc,c+rimDirection*(r*.96),r*.21,Pulse(t,.77,.14));
     }
 }

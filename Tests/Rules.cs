@@ -3,6 +3,17 @@ using Xunit;
 namespace Emerald.Tests;
 public class Rules
 {
+    [Theory]
+    [InlineData(463000,460224,460224)]
+    [InlineData(460224,460224,460224)]
+    [InlineData(459999,460224,459999)]
+    [InlineData(-1,460224,0)]
+    [InlineData(12000,0,12000)]
+    [InlineData(12000,-1,12000)]
+    [InlineData(-1,-1,0)]
+    public void ElapsedTimeRespectsKnownDuration(long elapsed,long duration,long expected)
+        =>Assert.Equal(expected,PlaybackClock.Bound(elapsed,duration));
+
     [Fact]public void BlingDefaultsOnAndSurvivesRestartIndependentlyOfReducedMotion()
     {
         var s=System.Text.Json.JsonSerializer.Deserialize<Session>("""{"ReducedMotion":true}""")!;
@@ -50,6 +61,22 @@ public class Rules
         var (s,p)=Started();p.Edit("remove",[p.Rows[0].Id]);s.SaveEditor(p);
         Assert.True(s.Stale);Assert.Throws<Rule>(()=>s.SaveQueue());
         s.SaveQueue("Recovered");Assert.Equal(2,p.Saved.Count);Assert.Equal(3,s.Source!.Saved.Count);
+    }
+    [Fact]public void AppendToNamedDraftCopiesInQueueOrderAndUndoesAsOneEdit()
+    {
+        var (s,open)=Started();
+        var target=s.Create("Other",[Track("C")],select:false);
+        var original=s.Queue.Rows;
+        var ids=new[]{original[1].Id,original[2].Id,original[0].Id};
+        target.InsertCopies(s.Queue.Selected(ids));
+        Assert.Equal("CABA",string.Concat(target.Rows.Select(x=>x.Title)));
+        Assert.Equal(original.Select(x=>x.MediaId),target.Rows.Skip(1).Select(x=>x.MediaId));
+        Assert.Empty(target.Rows.Select(x=>x.Id).Intersect(ids));
+        Assert.Equal(4,target.Rows.Select(x=>x.Id).Distinct().Count());
+        Assert.True(target.Dirty);Assert.Single(target.Saved);
+        Assert.Same(original,s.Queue.Rows);Assert.Same(open,s.Editor);Assert.False(open.Dirty);
+        target.Undo(false);
+        Assert.False(target.Dirty);Assert.Equal(target.Saved,target.Rows);
     }
     [Fact]public void PreserveDivergentDraft()
     {

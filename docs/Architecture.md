@@ -8,13 +8,17 @@ CLI ──────┐                               │
 MCP stdio ┴─ current-user named pipe ──> dispatcher ───> Session rules
                                           │                  │
                        anonymous pipes    │                  └─> ordered Store writer ─> SQLite WAL
-   LibVLC / WinForms video <──────────────┘
+   LibVLC / native video in WPF <─────────┘
          └─ state, time, tracks, generation ──> dispatcher ──> WPF / Windows media status
 ```
 
 The main executable owns a profile file lock. Another launch reports a busy profile. It does not activate the existing window. The decoder runs as a child process with its own STA message pump, one LibVLC instance and a native child window. Exit closes stdin and the worker receives an EOF. If needed the host bounds its wait and terminates that child. Worker crashes leave player state in the parent. Playback retries on the next explicit Play. Generation checks discard obsolete reports.
 
 ## Transport
+
+The decoder creates the [WPF video window](../Player/VideoWindow.xaml) on the first video output. The Windows Forms message pump dispatches commands through the same native panel for audio and video. The panel keeps its handle when attached to WindowsFormsHost, resized, hidden and reopened. The frame uses [WindowChrome](https://learn.microsoft.com/en-us/dotnet/api/system.windows.shell.windowchrome?view=windowsdesktop-10.0) for caption and resize behavior. The controls and stones sit outside the [native video region](https://learn.microsoft.com/en-us/dotnet/desktop/wpf/advanced/technology-regions-overview). Fullscreen gives that entire window to the video surface.
+
+At the end of a track, the decoder releases the media and keeps the window in place. The queue sends either an open command for the next track or a stop command to dismiss the window. The decoder reports video output separately from window visibility. It waits for the new input to report audio with zero [video tracks](https://videolan.videolan.me/vlc-3.0/group__libvlc__video.html) before dismissing a retained window during playback.
 
 ```text
 stopped or restored paused -> open generation -> opening / buffering -> observed playing

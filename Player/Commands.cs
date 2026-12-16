@@ -68,7 +68,11 @@ public partial class MainWindow
                 if(s.Current!=null && (a["play"]?.GetValue<bool>()??true))OpenCurrent();break;
             case "queue.append":case "queue.next":
                 s.Add(List().Selected(ids),op=="next");Status("Added to queue");break;
-            case "editor.append":s.Add(s.Queue.Selected(ids),editor:true);break;
+            case "editor.append":
+                var destination=List();
+                var source=Text("sourcePlaylistId") is string sourceId?s.Find(sourceId):s.Queue;
+                destination.InsertCopies(source.Selected(ids));
+                Status($"Added {ids.Length} to {destination.Name}");break;
             case "queue.save":case "queue.saveAs":
                 s.SaveQueue(op=="saveAs"?name??"":null);Status("Saved to "+s.Source!.Name);break;
             case "layout.set":
@@ -125,6 +129,8 @@ public partial class MainWindow
                 else throw new Rule("unknown_action");
                 break;
         }
+        if(loadedTrack && action is "settings.motion" or "settings.bling")
+            engine.Send(new("bling",generation,Bling:s.Bling && !s.ReducedMotion));
         s.Revision++;
         if(receipt!=null)
         {
@@ -143,7 +149,7 @@ public partial class MainWindow
             {
                 case "menu":Menu();return;
                 case "access.revoke":Revoke();return;
-                case "editor.empty":if(s.Editor==null)NewList();else Pick(false,"editor");return;
+                case "editor.empty":if(s.Editor==null)NewList();else Pick(false,s.Editor);return;
                 case "open.files":Pick(false);return;
                 case "open.folder":Pick(true);return;
                 case "playlist.new":NewList();return;
@@ -307,7 +313,7 @@ public partial class MainWindow
         string? choice=Choose("Keep your unsaved queue changes?","Save","Save As","Discard","Cancel");
         return choice=="Discard" || (choice is "Save" or "Save As") && await SaveQueue(choice=="Save As");
     }
-    void Pick(bool folder,string? target=null)
+    void Pick(bool folder,Playlist? playlist=null)
     {
         string[] paths;
         if(folder)
@@ -319,18 +325,54 @@ public partial class MainWindow
             var d=new OpenFileDialog{Filter=MediaFiles.Filter,Multiselect=true};
             if(d.ShowDialog(this)!=true)return;paths=d.FileNames;
         }
-        Import(paths,target);
+        Import(paths,playlist);
     }
-    void DropFiles(object sender,DragEventArgs e)
+    void MediaDrag(object sender,DragEventArgs e)
     {
-        if(e.Data.GetData(DataFormats.FileDrop) is string[] files)Import(files,Edits.IsMouseOver && s.Editor!=null?"editor":null);
+        var drag=e.Data.GetDataPresent(RowFormat)?e.Data.GetData(RowFormat) as DragRows:null;
+        if(drag==null && !e.Data.GetDataPresent(DataFormats.FileDrop))return;
+        e.Handled=true;
+        e.Effects=DragDropEffects.None;
+
+        // Use the drag position, including the header and empty space below
+        // the songs. Mouse hover can still reflect where the drag started.
+        bool Over(FrameworkElement area)=>area.IsVisible && new Rect(area.RenderSize).Contains(e.GetPosition(area));
+        var item=Parent<ListBoxItem>(e.OriginalSource as DependencyObject)?.DataContext;
+        Playlist? playlist=null;
+        if(Over(Editor))
+        {
+            playlist=Over(PlaylistArea)?s.Editor:item as Playlist;
+            if(playlist==null)return;
+        }
+        else if(drag!=null && !Over(Tracks))return;
+
+        bool reorder=drag!=null && drag.PlaylistId==playlist?.Id;
+        if(reorder && playlist!=null && !Over(Edits))return;
+        e.Effects=e.AllowedEffects & (reorder?DragDropEffects.Move:DragDropEffects.Copy);
+        if(e.Effects==DragDropEffects.None || e.RoutedEvent!=DragDrop.PreviewDropEvent)return;
+
+        if(drag==null)
+        {
+            if(e.Data.GetData(DataFormats.FileDrop) is string[] files)Import(files,playlist);
+            return;
+        }
+        var ids=JsonSerializer.SerializeToNode(drag.Keys);
+        if(reorder)
+            Run(playlist==null?"queue.move":"editor.move",new(){["occurrenceIds"]=ids,["beforeOccurrenceId"]=(item as Row)?.Id});
+        else if(playlist!=null)
+            Run("editor.append",new(){["occurrenceIds"]=ids,["playlistId"]=playlist.Id,["sourcePlaylistId"]=drag.PlaylistId});
+        else
+            Run("queue.append",new(){["occurrenceIds"]=ids,["playlistId"]=drag.PlaylistId});
     }
-    async void Import(string[] paths,string? target)
+    async void Import(string[] paths,Playlist? playlist)
     {
         if(scan!=null){Status("Import in progress. Cancel from the menu.");return;}
-        target??=s.Queue.Rows.Count==0 && !s.Queue.Dirty?"Replace":Choose("Add media to the current queue","Append","Play Next","Replace","Cancel");
-        if(target==null || target=="Cancel")return;
-        var selected=s.SelectedId;
+        string? target=null;
+        if(playlist==null)
+        {
+            target=s.Queue.Rows.Count==0 && !s.Queue.Dirty?"Replace":Choose("Add media to the current queue","Append","Play Next","Replace","Cancel");
+            if(target==null || target=="Cancel")return;
+        }
         var revision=s.Queue.Revision;
         try{
             scan=new();
@@ -345,12 +387,14 @@ public partial class MainWindow
                 if(s.Queue.Revision!=revision || !await ReplaceOK()){Status("Import cancelled");return;}
                 Stop();s.Queue.Replace(songs,true,true);s.SourceId=null;s.SourceVersion=0;s.ResetTraversal(songs[0].Id);OpenCurrent();
             }
-            else if(target=="editor")
+            else if(playlist!=null)
             {
-                var list=s.Find(selected);list.Replace([..list.Rows,..songs]);
+                var list=s.Find(playlist.Id);list.Replace([..list.Rows,..songs]);
             }
             else s.Add(songs,target=="Play Next");
-            s.Revision++;Refresh();await Persist();Status($"Added {songs.Count}   ·   {skipped} skipped");
+            s.Revision++;Refresh();await Persist();
+            var added=playlist!=null?$"Added {songs.Count} to {playlist.Name}":$"Added {songs.Count}";
+            Status(skipped==0?added:$"{added}   ·   {skipped} skipped");
         }catch(OperationCanceledException){Status("Import cancelled");}
         catch(Exception ex){Error(ex);}
         finally{scan?.Dispose();scan=null;}

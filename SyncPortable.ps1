@@ -2,7 +2,9 @@
 . "$PSScriptRoot/Env.ps1"
 $source=(Resolve-Path -LiteralPath $PlayerRelease).Path
 $portable=Join-Path $PSScriptRoot 'artifacts/Release'
-if((Get-Item -LiteralPath "$source/Emerald.exe").VersionInfo.ProductVersion -ne $PlayerVersion){
+# Builds from Git include the revision as +metadata after the release version.
+$productVersion=(Get-Item -LiteralPath "$source/Emerald.exe").VersionInfo.ProductVersion
+if(($productVersion -split '\+',2)[0] -ne $PlayerVersion){
  throw "Expected the published $PlayerVersion player in $source"
 }
 $null=New-Item -ItemType Directory -Path $portable -Force

@@ -1,4 +1,4 @@
-# Jewelled Media Player 0.1.8
+# Jewelled Media Player 0.1.20
 Unsigned development build. Intended for private evaluation.
 
 The playback components are dynamically loaded. LibVLC and LibVLCSharp are from VideoLAN and the LibVLCSharp contributors. See https://www.videolan.org/vlc/libvlc.html and https://code.videolan.org/videolan/LibVLCSharp for source and licensing. The native package is marked LGPL-2.1-or-later. Individual plug-ins and their bundled codecs may have additional terms. TagLibSharp is from https://github.com/mono/taglib-sharp. See https://www.gnu.org/licenses/old-licenses/lgpl-2.1.html for the LGPL.

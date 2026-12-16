@@ -116,6 +116,13 @@ def exercise(mcp):
         assert [x['occurrenceId'] for x in after['queue']['rows']]==[first,dup,second,four,five]
         assert after['sourceId']!=after['selectedId'] and after['editor']['dirty'] and not after['queue']['dirty']
         assert after['currentOccurrenceId']==current and play['playbackGeneration']==after['playbackGeneration']
+        change('editor.append',occurrenceIds=[second,first])
+        copied=read()
+        draft=copied['editor']['rows']
+        assert draft[:-2]==after['editor']['rows'] and [x['mediaId'] for x in draft[-2:]]==[a,b]
+        assert all(x['occurrenceId'] not in (first,second) for x in draft[-2:])
+        assert copied['queue']==after['queue'] and copied['currentOccurrenceId']==current
+        assert copied['playbackGeneration']==play['playbackGeneration']
         if after['state']!='playing':change('playback.play',occurrenceId=first);wait('playing')
         change('playback.pause')
         wait('paused')
